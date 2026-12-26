@@ -1,0 +1,21 @@
+/* Optional. Import after tokens.css to get affectUI's own values back where this kit raised contrast.
+ * Generated from tokens/tokens.json by scripts/build-tokens.mjs – edit the JSON, not this file. */
+
+:root,
+.light,
+[data-theme="light"] {
+  --ds-muted: rgba(0, 0, 0, 0.45);
+  --ds-placeholder: rgba(0, 0, 0, 0.3);
+  --ds-warning: #b25e00;
+  --ds-success: #1e8a4f;
+  --ds-info: #0070d6;
+}
+
+.dark,
+[data-theme="dark"] {
+  --ds-muted: rgba(255, 255, 255, 0.46);
+  --ds-placeholder: rgba(255, 255, 255, 0.3);
+  --ds-warning: #ffb35c;
+  --ds-success: #7dcf9f;
+  --ds-info: #4fb0fe;
+}

@@ -1,0 +1,218 @@
+/* Design tokens for every component in this kit, light and dark.
+ * Generated from tokens/tokens.json by scripts/build-tokens.mjs – edit the JSON, not this file. */
+
+:root,
+.light,
+[data-theme="light"] {
+  color-scheme: light;
+  /* Text */
+  --ds-ink: rgba(0, 0, 0, 0.88);
+  --ds-muted: rgba(0, 0, 0, 0.56);
+  --ds-placeholder: rgba(0, 0, 0, 0.44);
+  /* Surfaces */
+  --ds-page: #fafafa;
+  --ds-ground: #f3f3f3;
+  --ds-sheet: #fdfdfd;
+  --ds-sheet-line: #e3e3e3;
+  --ds-surface: #ffffff;
+  --ds-overlay: #ffffff;
+  --ds-subtle: rgba(0, 0, 0, 0.03);
+  --ds-subtle-strong: rgba(0, 0, 0, 0.06);
+  --ds-subtle-solid: #f7f7f7;
+  --ds-subtle-strong-solid: #f0f0f0;
+  /* Borders */
+  --ds-border: rgba(0, 0, 0, 0.08);
+  --ds-border-strong: rgba(0, 0, 0, 0.13);
+  /* Actions */
+  --ds-primary: rgba(0, 0, 0, 0.88);
+  --ds-on-primary: #ffffff;
+  --ds-accent: #0190fe;
+  --ds-accent-ink: #0067c5;
+  --ds-accent-soft: rgba(1, 144, 254, 0.1);
+  --ds-focus: rgba(0, 96, 226, 0.7);
+  /* Status */
+  --ds-danger: #c4320a;
+  --ds-danger-soft: rgba(240, 68, 56, 0.1);
+  --ds-warning: #a85800;
+  --ds-warning-soft: rgba(242, 138, 46, 0.12);
+  --ds-success: #1a7a45;
+  --ds-success-soft: rgba(95, 200, 138, 0.14);
+  --ds-info: #0067c5;
+  --ds-info-soft: rgba(1, 144, 254, 0.1);
+  /* Palette */
+  --ds-blue: #0190fe;
+  --ds-green: #5fc88a;
+  --ds-amber: #e8b000;
+  --ds-orange: #f28a2e;
+  --ds-red: #f04438;
+  --ds-pink: #ee3e9e;
+  --ds-purple: #a651f0;
+  --ds-teal: #13b3a0;
+  --ds-cyan: #14b3f0;
+  --ds-indigo: #6b6ff2;
+  --ds-slate: #8a93a6;
+  /* Agent roles */
+  --ds-kind-agent: var(--ds-slate);
+  --ds-kind-llm: var(--ds-indigo);
+  --ds-kind-tool: var(--ds-teal);
+  --ds-kind-human: var(--ds-blue);
+  --ds-agent-1: var(--ds-blue);
+  --ds-agent-2: var(--ds-purple);
+  --ds-agent-3: var(--ds-pink);
+  --ds-agent-4: var(--ds-orange);
+  --ds-agent-5: var(--ds-teal);
+  --ds-agent-6: var(--ds-green);
+  --ds-agent-7: var(--ds-amber);
+  --ds-agent-8: var(--ds-cyan);
+  --ds-wire: #d4d4d4;
+  --ds-wire-active: var(--ds-accent);
+  --ds-grid-line: rgba(0, 0, 0, 0.05);
+  /* Depth */
+  --ds-shadow-card: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --ds-shadow-popover: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 24px -6px rgba(0, 0, 0, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
+  /* Type */
+  --ds-font: "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ds-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ds-text-xs: 11px;
+  --ds-text-sm: 12px;
+  --ds-text-md: 13px;
+  --ds-text-lg: 15px;
+  --ds-text-xl: 20px;
+  /* Shape and space */
+  --ds-radius-sm: 5px;
+  --ds-radius: 7px;
+  --ds-radius-lg: 10px;
+  --ds-space-1: 2px;
+  --ds-space-2: 4px;
+  --ds-space-3: 6px;
+  --ds-space-4: 8px;
+  --ds-space-5: 12px;
+  --ds-space-6: 16px;
+  --ds-space-7: 24px;
+  --ds-control-sm: 24px;
+  --ds-control-md: 28px;
+  --ds-control-lg: 32px;
+  /* Motion */
+  --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ds-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ds-dur-1: 120ms;
+  --ds-dur-2: 160ms;
+  --ds-dur-3: 220ms;
+  --ds-dur-4: 320ms;
+  --ds-dur-5: 420ms;
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Text */
+  --ds-ink: rgba(255, 255, 255, 0.93);
+  --ds-muted: rgba(255, 255, 255, 0.58);
+  --ds-placeholder: rgba(255, 255, 255, 0.4);
+  /* Surfaces */
+  --ds-page: #000000;
+  --ds-ground: #000000;
+  --ds-sheet: #080808;
+  --ds-sheet-line: #262626;
+  --ds-surface: #0a0a0a;
+  --ds-overlay: #111111;
+  --ds-subtle: rgba(255, 255, 255, 0.05);
+  --ds-subtle-strong: rgba(255, 255, 255, 0.1);
+  --ds-subtle-solid: #161616;
+  --ds-subtle-strong-solid: #222222;
+  /* Borders */
+  --ds-border: rgba(255, 255, 255, 0.12);
+  --ds-border-strong: rgba(255, 255, 255, 0.22);
+  /* Actions */
+  --ds-primary: rgba(255, 255, 255, 0.93);
+  --ds-on-primary: #000000;
+  --ds-accent: #4fb0fe;
+  --ds-accent-ink: #70b8ff;
+  --ds-accent-soft: rgba(79, 176, 254, 0.16);
+  --ds-focus: rgba(77, 141, 255, 0.8);
+  /* Status */
+  --ds-danger: #ff8a7a;
+  --ds-danger-soft: rgba(255, 107, 95, 0.14);
+  --ds-warning: #ffb35c;
+  --ds-warning-soft: rgba(242, 161, 92, 0.14);
+  --ds-success: #7dcf9f;
+  --ds-success-soft: rgba(125, 207, 159, 0.14);
+  --ds-info: #4fb0fe;
+  --ds-info-soft: rgba(79, 176, 254, 0.14);
+  /* Palette */
+  --ds-blue: #4fb0fe;
+  --ds-green: #7dcf9f;
+  --ds-amber: #e6c24d;
+  --ds-orange: #f2a15c;
+  --ds-red: #ff6b5f;
+  --ds-pink: #f06db5;
+  --ds-purple: #b98af0;
+  --ds-teal: #4fc3b4;
+  --ds-cyan: #5cc6ee;
+  --ds-indigo: #8f93ff;
+  --ds-slate: #8d96a8;
+  /* Agent roles */
+  --ds-wire: #3d3d3d;
+  --ds-grid-line: rgba(255, 255, 255, 0.07);
+  /* Depth */
+  --ds-shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.17);
+  --ds-shadow-popover: 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 16px 40px -8px rgba(0, 0, 0, 0.9);
+  /* Aliases, re-read in this theme */
+  --ds-kind-agent: var(--ds-slate);
+  --ds-kind-llm: var(--ds-indigo);
+  --ds-kind-tool: var(--ds-teal);
+  --ds-kind-human: var(--ds-blue);
+  --ds-agent-1: var(--ds-blue);
+  --ds-agent-2: var(--ds-purple);
+  --ds-agent-3: var(--ds-pink);
+  --ds-agent-4: var(--ds-orange);
+  --ds-agent-5: var(--ds-teal);
+  --ds-agent-6: var(--ds-green);
+  --ds-agent-7: var(--ds-amber);
+  --ds-agent-8: var(--ds-cyan);
+  --ds-wire-active: var(--ds-accent);
+}
+
+/* The MIT affectUI components read --aui-*. This feeds them from the tokens above; it is repeated on every
+ * theme scope so a dark panel inside a light page resolves its own values. */
+:root,
+.light,
+.dark,
+[data-theme] {
+  --aui-ink: var(--ds-ink);
+  --aui-muted: var(--ds-muted);
+  --aui-placeholder: var(--ds-placeholder);
+  --aui-surface: var(--ds-surface);
+  --aui-overlay: var(--ds-overlay);
+  --aui-subtle: var(--ds-subtle);
+  --aui-border: var(--ds-border);
+  --aui-border-strong: var(--ds-border-strong);
+  --aui-primary: var(--ds-primary);
+  --aui-on-primary: var(--ds-on-primary);
+  --aui-focus: var(--ds-focus);
+  --aui-danger: var(--ds-danger);
+  --aui-danger-soft: var(--ds-danger-soft);
+  --aui-warning: var(--ds-warning);
+  --aui-warning-soft: var(--ds-warning-soft);
+  --aui-success: var(--ds-success);
+  --aui-success-soft: var(--ds-success-soft);
+  --aui-info: var(--ds-info);
+  --aui-info-soft: var(--ds-info-soft);
+  --aui-blue: var(--ds-blue);
+  --aui-green: var(--ds-green);
+  --aui-amber: var(--ds-amber);
+  --aui-orange: var(--ds-orange);
+  --aui-red: var(--ds-red);
+  --aui-pink: var(--ds-pink);
+  --aui-purple: var(--ds-purple);
+  --aui-teal: var(--ds-teal);
+  --aui-cyan: var(--ds-cyan);
+  --aui-shadow-card: var(--ds-shadow-card);
+  --aui-shadow-popover: var(--ds-shadow-popover);
+  --aui-font: var(--ds-font);
+  --aui-font-mono: var(--ds-font-mono);
+  --aui-radius-sm: var(--ds-radius-sm);
+  --aui-radius: var(--ds-radius);
+  --aui-radius-lg: var(--ds-radius-lg);
+  --aui-ease: var(--ds-ease);
+}

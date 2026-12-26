@@ -1,0 +1,20 @@
+/*
+ * This kit's two changes to Beautiful UI's look. Its stylesheet draws stripes across the whole page behind every
+ * component, which would also run through the rest of your app.
+ */
+body { background: var(--page); }
+
+/* Its light-mode tags measure 2.2:1 to 3.6:1 against their own tint;
+ * these measure 5:1 or better in both themes. Delete the import in beautiful.css to get the original back.
+ */
+.filter-status-todo, .filter-status-progress, .filter-status-done, .records-tag {
+  --tag: var(--tag-base, var(--tag-color));
+  border: 1px solid color-mix(in srgb, var(--tag) 34%, var(--surface));
+  color: color-mix(in srgb, var(--tag) 45%, #000);
+  background: color-mix(in srgb, var(--tag) 18%, var(--surface));
+}
+.dark :is(.filter-status-todo, .filter-status-progress, .filter-status-done, .records-tag) {
+  border-color: color-mix(in srgb, var(--tag) 34%, var(--surface));
+  color: color-mix(in srgb, var(--tag) 60%, white);
+  background: color-mix(in srgb, var(--tag) 30%, var(--surface));
+}

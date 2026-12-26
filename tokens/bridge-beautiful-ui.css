@@ -1,0 +1,44 @@
+/* Feeds Beautiful UI's token names from the kit's tokens, so both component sets share one look.
+ * Import after Beautiful UI's own stylesheet.
+ * Generated from tokens/tokens.json by scripts/build-tokens.mjs – edit the JSON, not this file. */
+
+:root,
+.light,
+.dark,
+[data-theme] {
+  --ink: var(--ds-ink);
+  --ink-2: var(--ds-muted);
+  --ink-3: var(--ds-placeholder);
+  --page: var(--ds-page);
+  --stripe-bg: var(--ds-page);
+  --surface: var(--ds-surface);
+  --inset: var(--ds-subtle-solid);
+  --canvas: var(--ds-subtle-solid);
+  --hover: var(--ds-subtle-strong-solid);
+  --hover-2: var(--ds-subtle-strong-solid);
+  --field: var(--ds-subtle-strong-solid);
+  --line: var(--ds-border);
+  --line-soft: var(--ds-border);
+  --line-strong: var(--ds-border-strong);
+  --accent: var(--ds-accent);
+  --accent-ink: var(--ds-accent-ink);
+  --accent-tint: var(--ds-accent-soft);
+  --red-tint: var(--ds-danger-soft);
+  --orange-tint: var(--ds-warning-soft);
+  --green-tint: var(--ds-success-soft);
+  --green: var(--ds-green);
+  --orange: var(--ds-orange);
+  --red: var(--ds-red);
+  --shadow-card: var(--ds-shadow-card);
+  --shadow-btn: var(--ds-shadow-card);
+  --shadow-hairline: var(--ds-shadow-card);
+  --shadow-raised: var(--ds-shadow-popover);
+  --shadow-overlay: var(--ds-shadow-popover);
+  --stripe: var(--ds-grid-line);
+  --tooltip-bg: #1f1f22;
+  --tooltip-fg: rgba(255, 255, 255, 0.92);
+  --tooltip-muted: rgba(255, 255, 255, 0.62);
+  --tooltip-border: rgba(255, 255, 255, 0.14);
+  --font-inter: var(--ds-font);
+  --font-mono-face: var(--ds-font-mono);
+}

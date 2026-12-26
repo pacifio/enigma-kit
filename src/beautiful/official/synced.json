@@ -1,0 +1,20 @@
+{
+ "files": {
+  "components/primitives/ApprovalExpired.tsx": "7cff33d7e529b931",
+  "app/beautifui/foundation.css": "53cd9bd44d89b68c",
+  "components/atoms/Button.tsx": "f0affabe6c07efaa",
+  "components/atoms/Shimmer.tsx": "f93280df5726018b",
+  "components/primitives/AgentAsk.tsx": "299ffe1b2f3bf749",
+  "components/atoms/ToolLogo.tsx": "51d3f6129e65e551",
+  "components/primitives/TaskRowsPlan.tsx": "96e048024b4a8916",
+  "components/primitives/Flowchart.tsx": "2f1a0e7c29df3891",
+  "components/primitives/AgentScreen.tsx": "12dc6cb5a3c47b26",
+  "components/primitives/AgentAvatar.tsx": "6862002a3c200719",
+  "components/atoms/SegmentedControl.tsx": "15feddaeba3a8a48",
+  "components/primitives/CredentialSetup.tsx": "25a63090801cf58e",
+  "components/primitives/AutomationSentence.tsx": "a61bfbf7fac8fa5f",
+  "components/atoms/Switch.tsx": "a8760ed29cfc6041"
+ },
+ "registry": "https://www.beautifului.dev/r",
+ "at": "2026-12-26"
+}

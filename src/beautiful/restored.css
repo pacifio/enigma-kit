@@ -1,0 +1,15 @@
+/*
+ * Rules the public mirror of Beautiful UI lost, put back from the library's own stylesheet
+ * (https://www.beautifului.dev/r/foundation.json, read on 2026-12-26 – MIT, © Shane Levine).
+ * Without them the snapshot's cards have no padding and its status pills no color.
+ */
+.primitive-card-pad { padding: 12px; }
+.primitive-card-bar { padding: 10px 12px; }
+.primitive-card-footer { padding: 10px; }
+.primitive-table-cell { padding: 10px 12px; }
+.primitive-icon-button { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: var(--radius-control); }
+.source-avatar { box-shadow: 0 0 0 1px oklch(0.21 0.034 263.436 / 0.1); }
+.dark .source-avatar { box-shadow: 0 0 0 1px oklch(1 0 0 / 0.08); }
+.filter-status-todo { --tag-base: oklch(0.757 0.153 66.401); }
+.filter-status-progress { --tag-base: oklch(0.671 0.118 219.351); }
+.filter-status-done { --tag-base: oklch(0.652 0.131 162.865); }

@@ -1,0 +1,556 @@
+{
+  "ds": {
+    "ink": {
+      "$type": "color",
+      "$value": "rgba(0, 0, 0, 0.88)",
+      "$description": "Titles, labels, values",
+      "$extensions": {
+        "mode.dark": "rgba(255, 255, 255, 0.93)"
+      }
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "rgba(0, 0, 0, 0.56)",
+      "$description": "Second lines, hints, icons at rest",
+      "$extensions": {
+        "mode.dark": "rgba(255, 255, 255, 0.58)"
+      }
+    },
+    "placeholder": {
+      "$type": "color",
+      "$value": "rgba(0, 0, 0, 0.44)",
+      "$description": "Placeholders and decoration only – never text a person needs",
+      "$extensions": {
+        "mode.dark": "rgba(255, 255, 255, 0.4)"
+      }
+    },
+    "page": {
+      "$type": "color",
+      "$value": "#fafafa",
+      "$description": "The app's background",
+      "$extensions": {
+        "mode.dark": "#000000"
+      }
+    },
+    "ground": {
+      "$type": "color",
+      "$value": "#f3f3f3",
+      "$description": "Behind a raised page: the side panel and the gap around the sheet",
+      "$extensions": {
+        "mode.dark": "#000000"
+      }
+    },
+    "sheet": {
+      "$type": "color",
+      "$value": "#fdfdfd",
+      "$description": "A whole page that lies on the ground, as in App Shell",
+      "$extensions": {
+        "mode.dark": "#080808"
+      }
+    },
+    "sheet-line": {
+      "$type": "color",
+      "$value": "#e3e3e3",
+      "$description": "The edge of the sheet. Opaque, because its curves and its sides overlap",
+      "$extensions": {
+        "mode.dark": "#262626"
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$description": "Cards and fields",
+      "$extensions": {
+        "mode.dark": "#0a0a0a"
+      }
+    },
+    "overlay": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$description": "Menus, popovers, dialogs",
+      "$extensions": {
+        "mode.dark": "#111111"
+      }
+    },
+    "subtle": {
+      "$type": "color",
+      "$value": "rgba(0, 0, 0, 0.03)",
+      "$description": "Hover wash, chip fill, wells",
+      "$extensions": {
+        "mode.dark": "rgba(255, 255, 255, 0.05)"
+      }
+    },
+    "subtle-strong": {
+      "$type": "color",
+      "$value": "rgba(0, 0, 0, 0.06)",
+      "$description": "Pressed, selected, tracks",
+      "$extensions": {
+        "mode.dark": "rgba(255, 255, 255, 0.1)"
+      }
+    },
+    "subtle-solid": {
+      "$type": "color",
+      "$value": "#f7f7f7",
+      "$description": "subtle as it looks on a card, but opaque: sticky headers and footers that content scrolls under",
+      "$extensions": {
+        "mode.dark": "#161616"
+      }
+    },
+    "subtle-strong-solid": {
+      "$type": "color",
+      "$value": "#f0f0f0",
+      "$description": "subtle-strong, opaque",
+      "$extensions": {
+        "mode.dark": "#222222"
+      }
+    },
+    "border": {
+      "$type": "color",
+      "$value": "rgba(0, 0, 0, 0.08)",
+      "$description": "Hairlines at rest",
+      "$extensions": {
+        "mode.dark": "rgba(255, 255, 255, 0.12)"
+      }
+    },
+    "border-strong": {
+      "$type": "color",
+      "$value": "rgba(0, 0, 0, 0.13)",
+      "$description": "Hover and focus edges, unchecked boxes",
+      "$extensions": {
+        "mode.dark": "rgba(255, 255, 255, 0.22)"
+      }
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "rgba(0, 0, 0, 0.88)",
+      "$description": "The one main button, checked boxes, send",
+      "$extensions": {
+        "mode.dark": "rgba(255, 255, 255, 0.93)"
+      }
+    },
+    "on-primary": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$description": "Text and icons on primary",
+      "$extensions": {
+        "mode.dark": "#000000"
+      }
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "#0190fe",
+      "$description": "Live progress and the current path – not buttons",
+      "$extensions": {
+        "mode.dark": "#4fb0fe"
+      }
+    },
+    "accent-ink": {
+      "$type": "color",
+      "$value": "#0067c5",
+      "$description": "Accent-colored text",
+      "$extensions": {
+        "mode.dark": "#70b8ff"
+      }
+    },
+    "accent-soft": {
+      "$type": "color",
+      "$value": "rgba(1, 144, 254, 0.1)",
+      "$description": "Accent wash",
+      "$extensions": {
+        "mode.dark": "rgba(79, 176, 254, 0.16)"
+      }
+    },
+    "focus": {
+      "$type": "color",
+      "$value": "rgba(0, 96, 226, 0.7)",
+      "$description": "Keyboard focus ring",
+      "$extensions": {
+        "mode.dark": "rgba(77, 141, 255, 0.8)"
+      }
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "#c4320a",
+      "$description": "Failed, destructive",
+      "$extensions": {
+        "mode.dark": "#ff8a7a"
+      }
+    },
+    "danger-soft": {
+      "$type": "color",
+      "$value": "rgba(240, 68, 56, 0.1)",
+      "$description": "Badge and notice fill",
+      "$extensions": {
+        "mode.dark": "rgba(255, 107, 95, 0.14)"
+      }
+    },
+    "warning": {
+      "$type": "color",
+      "$value": "#a85800",
+      "$description": "Needs you, close to a limit",
+      "$extensions": {
+        "mode.dark": "#ffb35c"
+      }
+    },
+    "warning-soft": {
+      "$type": "color",
+      "$value": "rgba(242, 138, 46, 0.12)",
+      "$description": "Badge and notice fill",
+      "$extensions": {
+        "mode.dark": "rgba(242, 161, 92, 0.14)"
+      }
+    },
+    "success": {
+      "$type": "color",
+      "$value": "#1a7a45",
+      "$description": "Done, connected",
+      "$extensions": {
+        "mode.dark": "#7dcf9f"
+      }
+    },
+    "success-soft": {
+      "$type": "color",
+      "$value": "rgba(95, 200, 138, 0.14)",
+      "$description": "Badge and notice fill",
+      "$extensions": {
+        "mode.dark": "rgba(125, 207, 159, 0.14)"
+      }
+    },
+    "info": {
+      "$type": "color",
+      "$value": "#0067c5",
+      "$description": "Running, live",
+      "$extensions": {
+        "mode.dark": "#4fb0fe"
+      }
+    },
+    "info-soft": {
+      "$type": "color",
+      "$value": "rgba(1, 144, 254, 0.1)",
+      "$description": "Badge and notice fill",
+      "$extensions": {
+        "mode.dark": "rgba(79, 176, 254, 0.14)"
+      }
+    },
+    "blue": {
+      "$type": "color",
+      "$value": "#0190fe",
+      "$description": "Bars, dots, chart marks",
+      "$extensions": {
+        "mode.dark": "#4fb0fe"
+      }
+    },
+    "green": {
+      "$type": "color",
+      "$value": "#5fc88a",
+      "$description": "Bars, dots, chart marks",
+      "$extensions": {
+        "mode.dark": "#7dcf9f"
+      }
+    },
+    "amber": {
+      "$type": "color",
+      "$value": "#e8b000",
+      "$description": "Bars, dots, chart marks",
+      "$extensions": {
+        "mode.dark": "#e6c24d"
+      }
+    },
+    "orange": {
+      "$type": "color",
+      "$value": "#f28a2e",
+      "$description": "Bars, dots, chart marks",
+      "$extensions": {
+        "mode.dark": "#f2a15c"
+      }
+    },
+    "red": {
+      "$type": "color",
+      "$value": "#f04438",
+      "$description": "Bars, dots, chart marks",
+      "$extensions": {
+        "mode.dark": "#ff6b5f"
+      }
+    },
+    "pink": {
+      "$type": "color",
+      "$value": "#ee3e9e",
+      "$description": "Category color",
+      "$extensions": {
+        "mode.dark": "#f06db5"
+      }
+    },
+    "purple": {
+      "$type": "color",
+      "$value": "#a651f0",
+      "$description": "Category color",
+      "$extensions": {
+        "mode.dark": "#b98af0"
+      }
+    },
+    "teal": {
+      "$type": "color",
+      "$value": "#13b3a0",
+      "$description": "Category color",
+      "$extensions": {
+        "mode.dark": "#4fc3b4"
+      }
+    },
+    "cyan": {
+      "$type": "color",
+      "$value": "#14b3f0",
+      "$description": "Category color",
+      "$extensions": {
+        "mode.dark": "#5cc6ee"
+      }
+    },
+    "indigo": {
+      "$type": "color",
+      "$value": "#6b6ff2",
+      "$description": "Category color (added by this kit for LLM spans)",
+      "$extensions": {
+        "mode.dark": "#8f93ff"
+      }
+    },
+    "slate": {
+      "$type": "color",
+      "$value": "#8a93a6",
+      "$description": "Category color (added by this kit for agent spans)",
+      "$extensions": {
+        "mode.dark": "#8d96a8"
+      }
+    },
+    "kind-agent": {
+      "$type": "color",
+      "$value": "var(--ds-slate)",
+      "$description": "An agent's own bar in a trace"
+    },
+    "kind-llm": {
+      "$type": "color",
+      "$value": "var(--ds-indigo)",
+      "$description": "A model call"
+    },
+    "kind-tool": {
+      "$type": "color",
+      "$value": "var(--ds-teal)",
+      "$description": "A tool call"
+    },
+    "kind-human": {
+      "$type": "color",
+      "$value": "var(--ds-blue)",
+      "$description": "A person's step"
+    },
+    "agent-1": {
+      "$type": "color",
+      "$value": "var(--ds-blue)",
+      "$description": "First agent"
+    },
+    "agent-2": {
+      "$type": "color",
+      "$value": "var(--ds-purple)",
+      "$description": "Second agent"
+    },
+    "agent-3": {
+      "$type": "color",
+      "$value": "var(--ds-pink)",
+      "$description": "Third agent"
+    },
+    "agent-4": {
+      "$type": "color",
+      "$value": "var(--ds-orange)",
+      "$description": "Fourth agent"
+    },
+    "agent-5": {
+      "$type": "color",
+      "$value": "var(--ds-teal)",
+      "$description": "Fifth agent"
+    },
+    "agent-6": {
+      "$type": "color",
+      "$value": "var(--ds-green)",
+      "$description": "Sixth agent"
+    },
+    "agent-7": {
+      "$type": "color",
+      "$value": "var(--ds-amber)",
+      "$description": "Seventh agent"
+    },
+    "agent-8": {
+      "$type": "color",
+      "$value": "var(--ds-cyan)",
+      "$description": "Eighth agent"
+    },
+    "wire": {
+      "$type": "color",
+      "$value": "#d4d4d4",
+      "$description": "Connector at rest. Opaque, so lines that share a stretch don't get darker there",
+      "$extensions": {
+        "mode.dark": "#3d3d3d"
+      }
+    },
+    "wire-active": {
+      "$type": "color",
+      "$value": "var(--ds-accent)",
+      "$description": "Connector on the current path"
+    },
+    "grid-line": {
+      "$type": "color",
+      "$value": "rgba(0, 0, 0, 0.05)",
+      "$description": "Time gridlines, chart gridlines",
+      "$extensions": {
+        "mode.dark": "rgba(255, 255, 255, 0.07)"
+      }
+    },
+    "shadow-card": {
+      "$type": "shadow",
+      "$value": "0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+      "$description": "Edge and lift of cards",
+      "$extensions": {
+        "mode.dark": "0 0 0 0.5px rgba(255, 255, 255, 0.17)"
+      }
+    },
+    "shadow-popover": {
+      "$type": "shadow",
+      "$value": "0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 24px -6px rgba(0, 0, 0, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.06)",
+      "$description": "Anything above the page",
+      "$extensions": {
+        "mode.dark": "0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 16px 40px -8px rgba(0, 0, 0, 0.9)"
+      }
+    },
+    "font": {
+      "$type": "fontFamily",
+      "$value": "\"Inter\", \"InterVariable\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+      "$description": "All text"
+    },
+    "font-mono": {
+      "$type": "fontFamily",
+      "$value": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+      "$description": "Code, tool names, ids"
+    },
+    "text-xs": {
+      "$type": "dimension",
+      "$value": "11px",
+      "$description": "Badges, axis labels (line-height 16px)"
+    },
+    "text-sm": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "Second lines, meta (line-height 16px)"
+    },
+    "text-md": {
+      "$type": "dimension",
+      "$value": "13px",
+      "$description": "The default: labels, rows, body (line-height 20px)"
+    },
+    "text-lg": {
+      "$type": "dimension",
+      "$value": "15px",
+      "$description": "Card titles that lead, dialog titles (line-height 20px)"
+    },
+    "text-xl": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "One big number per card (line-height 24px)"
+    },
+    "radius-sm": {
+      "$type": "dimension",
+      "$value": "5px",
+      "$description": "Chips, tags, keys, menu rows"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "7px",
+      "$description": "Buttons, fields, selects"
+    },
+    "radius-lg": {
+      "$type": "dimension",
+      "$value": "10px",
+      "$description": "Cards, panels, menus, dialogs"
+    },
+    "space-1": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "Within a pair"
+    },
+    "space-2": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "Icon to label in chips"
+    },
+    "space-3": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$description": "Icon to label in buttons and rows"
+    },
+    "space-4": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$description": "Between controls"
+    },
+    "space-5": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "Inside rows and fields"
+    },
+    "space-6": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "Card padding"
+    },
+    "space-7": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$description": "Between sections"
+    },
+    "control-sm": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$description": "Toolbars, dense tables"
+    },
+    "control-md": {
+      "$type": "dimension",
+      "$value": "28px",
+      "$description": "Default control height"
+    },
+    "control-lg": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "Forms and dialogs; the minimum on touch"
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "$description": "Enter, glide, morph"
+    },
+    "spring": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "$description": "A pop on something chosen – never on travel"
+    },
+    "dur-1": {
+      "$type": "duration",
+      "$value": "120ms",
+      "$description": "Hover and press"
+    },
+    "dur-2": {
+      "$type": "duration",
+      "$value": "160ms",
+      "$description": "Fades, chevrons, tooltips"
+    },
+    "dur-3": {
+      "$type": "duration",
+      "$value": "220ms",
+      "$description": "Menus, folds, gliding highlights"
+    },
+    "dur-4": {
+      "$type": "duration",
+      "$value": "320ms",
+      "$description": "Cards moving, panels resizing"
+    },
+    "dur-5": {
+      "$type": "duration",
+      "$value": "420ms",
+      "$description": "List entrances, 30–60ms stagger"
+    }
+  }
+}

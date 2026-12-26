@@ -1,0 +1,7 @@
+/* Everything the Beautiful UI components need. `npm run sync:beautiful` rewrites this list; order matters. */
+@import "../../vendor/beautiful-ui/globals.css";
+@import "./restored.css";
+@import "./official/app/beautifui/foundation.css";
+@import "../../tokens/bridge-beautiful-ui.css";
+@import "./contrast.css";
+@source "./";
