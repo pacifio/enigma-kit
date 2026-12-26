@@ -46,11 +46,13 @@ describe("logLanes", () => {
     expect(lanesOf([main("a"), sub("b", "x", { status: "failed" }), main("c"), sub("d", "y")])).toMatchObject({ b: 1, d: 1 });
   });
 
-  it("colors only the lines of who is at work", () => {
-    const active = (entries: LogEntry[]) => logLanes(entries).links.filter((l) => l.active).map((l) => l.to);
-    expect(active([main("a"), sub("b", "x"), main("c"), sub("d", "x", { status: "running" })])).toEqual(["b", "d"]);
-    expect(active([main("a"), sub("b", "x"), main("c", { merges: ["x"], status: "running" })])).toEqual(["c"]);
-    expect(active([main("a"), main("b")])).toEqual([]);
+  it("lights every line that led to now, but not a failed branch that nobody took over", () => {
+    const active = (entries: LogEntry[]) => logLanes(entries).links.filter((l) => l.active && !l.to.startsWith("\0")).map((l) => l.to);
+    expect(active([main("a"), sub("b", "x"), main("c"), sub("d", "x", { status: "running" })])).toEqual(["b", "c", "d"]);
+    expect(active([main("a"), sub("b", "x"), sub("c", "x", { status: "failed" }), main("d")])).toEqual(["d"]);
+    expect(active([main("a"), sub("b", "x", { status: "failed" }), main("c", { merges: ["x"] })])).toEqual(["b", "c", "c"]);
+    // The same name again after a merge is another branch
+    expect(active([main("a"), sub("b", "x"), main("c", { merges: ["x"] }), sub("d", "x", { status: "failed" })])).toEqual(["b", "c", "c"]);
   });
 });
 
@@ -71,7 +73,7 @@ describe("AgentActivityLog", () => {
     render(<Log />);
     const approve = button("Approve: Lead wants to merge");
     const box = approve.parentElement!;
-    const parts = () => [...screen.getByRole("listitem").children].map((c) => c.className);
+    const parts = () => [...screen.getByRole("listitem").querySelector(".ds-rail__item")!.children].map((c) => c.className);
     const before = parts();
     approve.focus();
     fireEvent.click(approve);
@@ -144,5 +146,57 @@ describe("AgentActivityLog", () => {
     expect(screen.getByText("Failed")).toBeTruthy();
     rerender(<AgentActivityLog agents={agents} entries={[]} />);
     expect(screen.getByText(/Nothing yet/)).toBeTruthy();
+  });
+
+  it("puts a heading where the chapter changes, also at the top of a cut log", () => {
+    const entries = [main("a", { group: "Plan" }), main("b", { group: "Plan" }), main("c", { group: "Build" }), main("d"), main("e", { group: "Build" })];
+    const heads = () => screen.getAllByRole("heading", { level: 4 }).map((h) => `${h.closest("li")!.dataset.entry} ${h.textContent}`);
+    const { unmount } = render(<AgentActivityLog agents={agents} entries={entries} />);
+    expect(heads()).toEqual(["a Plan", "c Build", "e Build"]);
+    unmount();
+    render(<AgentActivityLog agents={agents} limit={2} entries={Array.from({ length: 6 }, (_, i) => main(`${i}`, { group: "Plan" }))} />);
+    expect(heads()).toEqual(["4 Plan"]);
+  });
+
+  it("shows a result in the tone of its entry, and makes only one that came later appear", () => {
+    const { rerender } = render(<AgentActivityLog agents={agents} entries={[main("a", { status: "failed", result: "4 of 12 failed" }), main("b", { status: "running" })]} />);
+    const badge = (text: string) => screen.getByText(text).closest<HTMLElement>(".ds-log__result")!.dataset;
+    expect(badge("4 of 12 failed")).toMatchObject({ tone: "danger" });
+    expect(badge("4 of 12 failed").new).toBeUndefined();
+    rerender(<AgentActivityLog agents={agents} entries={[main("a", { status: "failed", result: "4 of 12 failed" }), main("b", { result: "12 of 12 passed" })]} />);
+    expect(badge("12 of 12 passed")).toMatchObject({ tone: "success", new: "true" });
+    expect(badge("4 of 12 failed").new).toBeUndefined();
+  });
+
+  it("moves in only what arrives after the log appeared", () => {
+    const { rerender } = render(<AgentActivityLog agents={agents} entries={[main("a"), main("b")]} />);
+    rerender(<AgentActivityLog agents={agents} entries={[main("a"), main("b"), main("c")]} />);
+    expect(screen.getAllByRole("listitem").map((li) => li.dataset.new)).toEqual([undefined, undefined, "true"]);
+    // jsdom has no sizes, so all dots are in one place. The lines are there all the same
+    expect(document.querySelectorAll(".ds-wire-draw")).toHaveLength(1);
+  });
+
+  it("lights the rail while the run goes on and lets it rest when it is over", () => {
+    const lit = () => document.querySelectorAll(".ds-log__dot[data-lit]").length;
+    const { rerender } = render(<AgentActivityLog agents={agents} entries={[main("a"), main("b", { status: "running" })]} />);
+    expect(lit()).toBe(1);
+    expect(screen.getByRole("img", { name: "Running" })).toBeTruthy();
+    rerender(<AgentActivityLog agents={agents} entries={[main("a"), main("b")]} />);
+    expect(lit()).toBe(0);
+  });
+
+  it("lifts out who is mentioned, if they are known", () => {
+    render(<AgentActivityLog agents={agents} entries={[main("a", { quote: "Ask @mara, not @nobody or me@mara.com." })]} />);
+    const quote = document.querySelector(".ds-log__quote")!;
+    expect(quote.textContent).toBe("Ask @mara, not @nobody or me@mara.com.");
+    expect([...quote.querySelectorAll("b")].map((b) => b.textContent)).toEqual(["@mara"]);
+  });
+
+  it("gives the time of day, or how long ago it was", () => {
+    const at = new Date(2026, 11, 11, 9, 12).getTime();
+    const { rerender } = render(<AgentActivityLog agents={agents} entries={[main("a", { at })]} />);
+    expect(document.querySelector("time")!.textContent).toMatch(/^9:12\sAM$/);
+    rerender(<AgentActivityLog agents={agents} entries={[main("a", { at })]} time="ago" now={at + 180_000} />);
+    expect(document.querySelector("time")!.textContent).toBe("3m");
   });
 });
