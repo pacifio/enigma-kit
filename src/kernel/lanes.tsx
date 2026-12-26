@@ -6,7 +6,7 @@ import { Popover } from "../components/ui/popover-clean";
 import { Loading, Skeleton } from "../components/ui/skeleton-clean";
 import { formatClock, formatDuration, formatRough, plural } from "./format";
 import { useNodeBoxes, useSize } from "./measure";
-import { elbow } from "./path";
+import { bent, elbow } from "./path";
 import { clockAxis, timeTicks } from "./scale";
 import { cx, Style, Wire, WireLayer } from "./ui";
 
@@ -162,6 +162,17 @@ export type TimeLink = {
   end: number;
   active?: boolean;
   dashed?: boolean;
+  /** Whose line it is. Without it gray, or blue while `active` */
+  color?: string;
+  muted?: boolean;
+  /** Runs one light along it. Set it for as long as it is news, and the picture still follows from the data alone */
+  light?: boolean;
+  /** Grows from its start when it first shows, with the light at its tip */
+  draw?: boolean;
+  /** Ms to hold both back */
+  delay?: number;
+  /** Turns only once: right where it leaves ("first"), or right where it arrives ("last"). Without it in the middle, twice */
+  turn?: "first" | "last";
 };
 /**
  * Lines from bar to bar, behind them. Put the bars inside. Across comes from the axis, so a line never lags behind a
@@ -179,8 +190,10 @@ export function TimeWires({ links, layout, children }: { links: TimeLink[]; layo
           const [a, b] = [boxes.get(l.from), boxes.get(l.to)];
           if (!a || !b) return null;
           const to = { x: (l.end / 100) * width, y: b.y + b.height / 2 };
-          // At least 12px across, or the line would be a stroke without a bend
-          return <Wire key={l.id} d={elbow({ x: Math.min((l.start / 100) * width, to.x - 12), y: a.y + a.height / 2 }, to, 6, "right")} active={l.active} dashed={l.dashed} />;
+          const from = { x: (l.start / 100) * width, y: a.y + a.height / 2 };
+          // In the middle at least 12px across, or the line would be a stroke without a bend
+          const d = l.turn ? bent([from, l.turn === "first" ? { x: from.x, y: to.y } : { x: to.x, y: from.y }, to], 6) : elbow({ x: Math.min(from.x, to.x - 12), y: from.y }, to, 6, "right");
+          return <Wire key={l.id} d={d} draw={l.draw} delay={l.delay} active={l.active} dashed={l.dashed} color={l.color} muted={l.muted} light={l.light} lightColor={l.color} />;
         })}
       </WireLayer>
       {children}

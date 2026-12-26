@@ -20,6 +20,8 @@ export type RailLink = {
   active?: boolean;
   /** Appears a moment later, while the rows it belongs to are still unfolding */
   late?: boolean;
+  /** Leads to something that has just arrived: draws itself from the dot before, once */
+  fresh?: boolean;
 };
 
 /** Draws the links behind its children, from where the dots really are. Works mirrored, because it measures */
@@ -42,7 +44,7 @@ export function Rail({ links, lanes = 1, bare, box, className, children }: { lin
           if (!a || !b) return null;
           const gap = bare ? LANE / 2 : 0;
           const d = a.x === b.x ? `M${a.x} ${a.y + gap}V${b.y - gap}` : `${curve(a, { x: b.x, y: Math.min(b.y, a.y + 26) }, "down")}V${b.y}`;
-          return <g key={`${l.from}>${l.to}`} className={l.late ? "ds-rail__late" : undefined}><Wire d={d} active={l.active} width={1.5} /></g>;
+          return <g key={`${l.from}>${l.to}`} className={l.late ? "ds-rail__late" : undefined}><Wire d={d} active={l.active} draw={l.fresh} light={l.fresh} width={1.5} /></g>;
         })}
       </WireLayer>
       {children}

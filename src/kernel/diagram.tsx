@@ -129,6 +129,10 @@ export type WireLink = {
   /** Never arrived: stops short of the card, with a cross */
   broken?: boolean;
   muted?: boolean;
+  /** Whose wire it is, at rest. What waits, failed or is active keeps its own color */
+  color?: string;
+  /** Where an elbow turns, 0 to 1 of the way. Give wires that would run on top of each other a lane of their own */
+  bend?: number;
 };
 type Axis = "down" | "right";
 type Shape = "elbow" | "curve";
@@ -139,19 +143,19 @@ const SHORT = 12;
 const SNAP = 10;
 
 /** From the middle of one card's side to the middle of the facing side of the other, whichever way round they lie */
-export function wirePath(from: Box, to: Box, { axis = "down", shape = "elbow", broken }: { axis?: Axis; shape?: Shape; broken?: boolean } = {}): string {
+export function wirePath(from: Box, to: Box, { axis = "down", shape = "elbow", broken, bend: turn = 0.5 }: { axis?: Axis; shape?: Shape; broken?: boolean; bend?: number } = {}): string {
   const right = axis === "right";
   const back = right ? to.x + to.width / 2 < from.x + from.width / 2 : to.y + to.height / 2 < from.y + from.height / 2;
   const way = back ? -1 : 1;
   const port = (b: Box, far: boolean) => (right ? { x: far ? b.x + b.width : b.x, y: b.y + b.height / 2 } : { x: b.x + b.width / 2, y: far ? b.y + b.height : b.y });
   const a = port(from, !back);
   const b = port(to, back);
-  const draw = (end: typeof b, bend = 0.5) => (shape === "curve" ? curve(a, end, axis) : elbow(a, end, 8, axis, bend));
+  const draw = (end: typeof b, bend = turn) => (shape === "curve" ? curve(a, end, axis) : elbow(a, end, 8, axis, bend));
   if (!broken) return draw(b);
   const gap = right ? Math.abs(b.x - a.x) : Math.abs(b.y - a.y);
   const end = right ? { x: b.x - SHORT * way, y: b.y } : { x: b.x, y: b.y - SHORT * way };
   // The bend stays where the whole wires have theirs, or the trunk would split
-  return `${draw(end, gap > SHORT ? gap / 2 / (gap - SHORT) : 0.5)}M${end.x - 3} ${end.y - 3}l6 6m0 -6l-6 6`;
+  return `${draw(end, gap > SHORT ? Math.min(1, (gap * turn) / (gap - SHORT)) : 0.5)}M${end.x - 3} ${end.y - 3}l6 6m0 -6l-6 6`;
 }
 
 const LOOK: Record<RunStatus, { rank: number; color?: string; dashed?: boolean; muted?: boolean }> = {
@@ -166,7 +170,7 @@ const LOOK: Record<RunStatus, { rank: number; color?: string; dashed?: boolean; 
 export function Wires({ boxes, links, lights = [], axis = "down", shape = "elbow", glide, clip }: {
   boxes: Map<string, Box>; links: WireLink[];
   /** Events: each new id runs one light through these cards. The ones there from the start don't */
-  lights?: { id: string; through: string[] }[];
+  lights?: { id: string; through: string[]; color?: string }[];
   axis?: Axis; shape?: Shape;
   /** The cards move with useGlide, so the wires ease along. Leave it out when cards jump or scroll, or the wires would come loose */
   glide?: boolean;
@@ -187,10 +191,12 @@ export function Wires({ boxes, links, lights = [], axis = "down", shape = "elbow
     const [a, b] = [boxes.get(from), boxes.get(to)];
     if (!a || !b) return null;
     // A light also runs against the direction of a wire
-    const forth = links.some((l) => l.from === from && l.to === to);
+    const link = links.find((l) => l.from === from && l.to === to);
+    const forth = !!link;
+    const bend = (link ?? links.find((l) => l.from === to && l.to === from))?.bend;
     const off = nudge.get(forth ? from : to) ?? 0;
     const moved = (box: Box) => (axis === "right" ? { ...box, y: box.y + off } : { ...box, x: box.x + off });
-    return wirePath(forth ? moved(a) : a, forth ? b : moved(b), { axis, shape, broken });
+    return wirePath(forth ? moved(a) : a, forth ? b : moved(b), { axis, shape, broken, bend });
   };
   const route = (ids: string[]) => {
     const parts = ids.slice(1).map((id, i) => path(ids[i], id));
@@ -205,11 +211,11 @@ export function Wires({ boxes, links, lights = [], axis = "down", shape = "elbow
         const d = path(l.from, l.to, l.broken);
         if (!d) return null;
         const { rank, color, dashed, muted } = { color: undefined, dashed: undefined, muted: undefined, ...look(l) };
-        return <WireLayer key={l.id} width={1} height={1} z={rank}><Wire d={d} active={rank >= 4} color={color} dashed={dashed} muted={l.muted ?? muted} /></WireLayer>;
+        return <WireLayer key={l.id} width={1} height={1} z={rank}><Wire d={d} active={rank >= 4} color={color ?? (rank < 4 ? l.color : undefined)} dashed={dashed} muted={l.muted ?? muted} /></WireLayer>;
       })}
       {lights.filter((l) => !old.has(l.id)).slice(-3).map((l) => {
         const d = route(l.through);
-        return d && <WireLayer key={`light ${l.id}`} width={1} height={1} z={6}><Wire d={d} color="transparent" light lightKey={l.id} /></WireLayer>;
+        return d && <WireLayer key={`light ${l.id}`} width={1} height={1} z={6}><Wire d={d} color="transparent" light lightKey={l.id} lightColor={l.color} /></WireLayer>;
       })}
     </div>
   );

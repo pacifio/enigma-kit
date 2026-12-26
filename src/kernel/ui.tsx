@@ -241,14 +241,15 @@ export function WireLayer({ width, height, z, children }: { width: number; heigh
 
 /**
  * One connector. `active` colors the current path; `light` sends a glint along it once (give a new `lightKey` per
- * event); `dashed` is planned, optional or left behind.
+ * event); `dashed` is planned, optional or left behind. `draw` lets it grow from its start once, when it first shows.
+ * Together with `light` the glint runs at its tip. `delay` holds both back by so many ms.
  */
-export function Wire({ d, active, light, lightKey, dashed, muted, color, width = 1.25 }: { d: string; active?: boolean; light?: boolean; lightKey?: string | number; dashed?: boolean; muted?: boolean; color?: string; width?: number }) {
+export function Wire({ d, active, light, lightKey, lightColor = "var(--ds-wire-active)", draw, delay, dashed, muted, color, width = 1.25 }: { d: string; active?: boolean; light?: boolean; lightKey?: string | number; lightColor?: string; draw?: boolean; delay?: number; dashed?: boolean; muted?: boolean; color?: string; width?: number }) {
   return (
-    <g className="ds-wire" style={{ color: color ?? (active ? "var(--ds-wire-active)" : "var(--ds-wire)"), opacity: muted ? 0.45 : undefined }}>
+    <g className="ds-wire" style={{ ...(delay ? { "--wire-delay": `${delay}ms` } : undefined), color: color ?? (active ? "var(--ds-wire-active)" : "var(--ds-wire)"), opacity: muted ? 0.45 : undefined } as CSSProperties}>
       {/* The path is given twice: the attribute draws it everywhere, the CSS property lets browsers that can glide it along with the cards */}
-      <path d={d} style={{ d: `path("${d}")` } as CSSProperties} fill="none" stroke="currentColor" strokeWidth={width} strokeDasharray={dashed ? "3 4" : undefined} strokeLinecap="round" />
-      {light && <path key={lightKey} className="ds-wire-light" d={d} fill="none" stroke="var(--ds-wire-active)" strokeWidth={width + 0.75} strokeLinecap="round" pathLength={1} />}
+      <path d={d} style={{ d: `path("${d}")` } as CSSProperties} fill="none" stroke="currentColor" strokeWidth={width} strokeDasharray={dashed ? "3 4" : undefined} strokeLinecap="round" className={draw && !dashed ? "ds-wire-draw" : undefined} pathLength={draw && !dashed ? 1 : undefined} />
+      {light && <path key={lightKey} className="ds-wire-light" d={d} fill="none" stroke={lightColor} strokeWidth={width + 0.75} strokeLinecap="round" pathLength={1} />}
     </g>
   );
 }
@@ -257,9 +258,13 @@ const wireCss = `
 .ds-wire > path:first-child { transition: d var(--ds-dur-4) var(--ds-ease); }
 [data-fresh] > .ds-wire > path:first-child, [data-fresh] > g > .ds-wire > path:first-child { transition: none; }
 /* A dash can't be moved without drawing it anew in each frame. So it ends where it is out of sight, and not when the ease has run out */
-.ds-wire-light { stroke-dasharray: 0.18 1; stroke-dashoffset: 0.18; animation: ds-wire-light 480ms cubic-bezier(0.3, 0.85, 0.75, 1) forwards; }
+.ds-wire-light { stroke-dasharray: 0.18 1; stroke-dashoffset: 0.18; animation: ds-wire-light 480ms cubic-bezier(0.3, 0.85, 0.75, 1) var(--wire-delay, 0ms) both; }
 @keyframes ds-wire-light { 0% { stroke-dashoffset: 0.18; } 80% { opacity: 1; } 100% { stroke-dashoffset: -0.965; opacity: 0; } }
+/* The dash is longer than the line, so its tip keeps step with the glint. Afterwards there is no dash at all */
+.ds-wire-draw { animation: ds-wire-draw 480ms cubic-bezier(0.3, 0.85, 0.75, 1) var(--wire-delay, 0ms) backwards; }
+@keyframes ds-wire-draw { from { stroke-dasharray: 1.2 1.2; stroke-dashoffset: 1.2; } to { stroke-dasharray: 1.2 1.2; stroke-dashoffset: 0.055; } }
 @media (prefers-reduced-motion: reduce) {
+  .ds-wire-draw { animation: none; }
   .ds-wire > path:first-child { transition: none; }
   .ds-wire-light { animation: none; opacity: 0; }
 }
