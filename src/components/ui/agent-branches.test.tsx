@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { spansAt } from "@/kernel";
 import type { Agent, Run, Span } from "@/kernel";
-import { AgentBranches, AgentBranchesReplay, branchLanes, contextOf } from "./agent-branches";
+import { AgentBranches, AgentBranchesReplay, branchLanes, branchSlots, contextAt } from "./agent-branches";
 
 const agents: Agent[] = [{ id: "lead", name: "Lead" }, { id: "a", name: "Ada", parentId: "lead" }, { id: "b", name: "Bo", parentId: "lead" }];
 const s = (id: string, agentId: string, start: number, end?: number, more: Partial<Span> = {}): Span => ({ id, agentId, kind: "llm", name: id, status: end === undefined ? "running" : "done", start: start * 1000, end: end === undefined ? undefined : end * 1000, ...more });
@@ -50,7 +50,29 @@ describe("branchLanes", () => {
     expect(odd.find((l) => l.agent.id === "z")!.lives[0].parent).toBeUndefined();
   });
   it("takes the latest call for how full a context is, not the sum", () => {
-    expect(contextOf([4000, 9000].map((t, i) => ({ span: s(`${i}`, "a", i, i + 1, { tokensIn: t, tokensOut: 100 }), start: 0, end: 0, row: 0, goesOn: false })))).toBe(9100);
+    const calls = [4000, 9000].map((t, i) => s(`${i}`, "a", i * 10, i * 10 + 10, { tokensIn: t, tokensOut: 100 }));
+    expect(contextAt(calls, "a", 20_000)).toBe(9100);
+    // In between it fills up from what was there
+    expect(contextAt(calls, "a", 15_000)).toBe(6600);
+    expect(contextAt(calls, "b", 20_000)).toBeUndefined();
+  });
+});
+
+describe("branchSlots", () => {
+  const slots = (list: Span[], who: Agent[], needs?: Parameters<typeof branchSlots>[1]) => Object.fromEntries(branchSlots(branchLanes({ agents: who, spans: list }, 90_000), needs));
+  const more: Agent[] = [...agents, { id: "c", name: "Cy", parentId: "lead" }];
+  const again = [...spans.map((x) => (x.id === "root" ? { ...x, end: 60_000 } : x)), s("fc", "c", 41, 50, { kind: "agent", parentId: "root" })];
+
+  it("uses a line again once it is free, but never the lead's", () => {
+    expect(slots(again, more)).toEqual({ lead: 0, a: 1, b: 2, c: 1 });
+  });
+  it("keeps room for a name and a join that are longer than the work", () => {
+    expect(slots(again, more, (l) => ({ name: l.agent.id === "a" ? 40_000 : 0, join: 0 })).c).toBe(2);
+    expect(slots(again, more, () => ({ name: 0, join: 25_000 })).c).toBe(3);
+  });
+  it("doesn't move anybody while the run is played", () => {
+    const at = (now: number) => [...branchSlots(branchLanes({ agents: more, spans: again }, now))].sort();
+    expect(at(1000)).toEqual(at(60_000));
   });
 });
 
@@ -109,6 +131,80 @@ describe("AgentBranches", () => {
     expect(document.querySelectorAll(".ds-time__names li")).toHaveLength(21);
   });
 
+  it("lets those the lead waits for join together, and counts them", () => {
+    const { rerender } = render(<AgentBranches run={run} now={12_000} />);
+    const count = () => document.querySelector(".ds-branch__back")?.textContent;
+    expect(count()).toBeUndefined();
+    // Ada is done, but the lead waits for both
+    rerender(<AgentBranches run={run} now={22_000} />);
+    expect(count()).toBeUndefined();
+    rerender(<AgentBranches run={run} now={35_000} />);
+    expect(count()).toBe("2/2");
+    // Over: everyone has arrived, however late the last one was
+    rerender(<AgentBranches run={{ ...run, spans: spans.map((x) => (x.id === "fb" || x.id === "sum up" ? { ...x, end: 60_000 } : x)) }} />);
+    expect(document.querySelector(".ds-branch__back [data-all]")!.textContent).toBe("2/2");
+  });
+
+  it("shows only the last stretch in a window, and what is out of it can't be focused", () => {
+    render(<AgentBranches run={run} now={40_000} window={15_000} />);
+    expect(screen.queryByRole("button", { name: /^plan/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^read, Ada/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /^sum up, Bo/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^write, Lead/ })).toBeTruthy();
+  });
+
+  it("lets a branch that starts a little later leave outside the one above it, not through it", () => {
+    layout();
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(500);
+    const soon = spans.map((x) => (x.id === "fb" ? { ...x, start: 6000 } : x));
+    render(<AgentBranches run={{ ...run, spans: soon }} />);
+    const [ada, , bo] = wires().map((w) => Number(/^M([\d.]+)/.exec(w.querySelector("path")!.getAttribute("d")!)![1]));
+    expect(bo).toBeLessThan(ada);
+    vi.restoreAllMocks();
+  });
+
+  it("says in the title bar that it is over, and how it went", () => {
+    render(<AgentBranches run={run} />);
+    expect(document.querySelector(".ds-branch__brief")!.textContent).toBe("Done · Lead waited 25s for others, longest for Bo");
+  });
+
+  it("lights a branch by its step, and nothing once that step is gone", () => {
+    const { rerender } = render(<AgentBranches run={run} now={40_000} />);
+    const pale = () => [...document.querySelectorAll(".ds-branch__lane[data-dim] > ul")].map((l) => l.getAttribute("aria-label"));
+    act(() => screen.getByRole("button", { name: /^read, Ada/ }).focus());
+    expect(pale()).toEqual(["Lead", "Bo"]);
+    rerender(<AgentBranches run={run} now={2000} />);
+    expect(pale()).toEqual([]);
+  });
+
+  it("shows the end of the round before while a new one begins, for the eye alone", () => {
+    const { rerender } = render(<AgentBranches run={run} now={4000} window={20_000} again={45_000} />);
+    const tape = () => [...document.querySelectorAll(".ds-time__slide .ds-time__bar")].map((b) => b.getAttribute("data-bar"));
+    expect(tape()).toEqual(["wait:lead:5000:gone", "write:gone", "sum up:gone", "plan"]);
+    // Only what is happening now can be reached
+    expect(screen.getAllByRole("button", { name: /Lead|Ada|Bo/ })).toHaveLength(1);
+    rerender(<AgentBranches run={run} now={30_000} window={20_000} again={45_000} />);
+    expect(tape().some((id) => id!.endsWith(":gone"))).toBe(false);
+  });
+
+  it("says in the title bar of a window who is at work", () => {
+    const { rerender } = render(<AgentBranches run={run} now={12_000} window={20_000} />);
+    const brief = () => document.querySelector(".ds-branch__brief")!.textContent;
+    expect(brief()).toBe("2 sub-agents at work");
+    rerender(<AgentBranches run={run} now={33_000} window={20_000} />);
+    expect(brief()).toBe("Lead at work");
+    rerender(<AgentBranches run={run} now={40_000} window={20_000} />);
+    expect(brief()).toBe("Done · 2 sub-agents");
+  });
+
+  it("keeps a place in the context list for an agent that hasn't started", () => {
+    const { rerender } = render(<AgentBranches run={run} now={2000} contextLimit={10_000} />);
+    const list = () => [...document.querySelectorAll(".ds-branch__fill li")].map((l) => l.textContent);
+    expect(list()).toEqual([expect.stringContaining("Nothing yet")]);
+    rerender(<AgentBranches run={run} contextLimit={10_000} />);
+    expect(list()).toEqual([expect.stringContaining("42% full")]);
+  });
+
   it("says that nobody started, and counts a failure in words", () => {
     const { rerender } = render(<AgentBranches run={{ ...run, spans: [] }} />);
     expect(screen.getByText(/No agents yet/)).toBeTruthy();
@@ -140,6 +236,23 @@ describe("AgentBranchesReplay", () => {
     expect(slider.getAttribute("aria-valuetext")).toBe("0:40 of 0:40");
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     expect(onAtChange.mock.lastCall![0]).toBeLessThan(5000);
+    vi.useRealTimers();
+  });
+
+  it("starts over after a rest, if it is told to", () => {
+    vi.useFakeTimers({ now: 5_000_000 });
+    const pass = (ms: number) => { for (let t = 0; t < ms; t += 100) act(() => void vi.advanceTimersByTime(100)); };
+    const onAtChange = vi.fn();
+    render(<AgentBranchesReplay run={run} speed={10} defaultAt={39_000} onAtChange={onAtChange} autoPlay loop />);
+    pass(1000);
+    expect(onAtChange.mock.lastCall![0]).toBe(40_000);
+    expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
+    pass(2000);
+    expect(onAtChange.mock.lastCall![0]).toBeLessThan(20_000);
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    const at = onAtChange.mock.lastCall![0];
+    pass(3000);
+    expect(onAtChange.mock.lastCall![0]).toBe(at);
     vi.useRealTimers();
   });
 });
