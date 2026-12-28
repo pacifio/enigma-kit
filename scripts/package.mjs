@@ -73,10 +73,11 @@ for (const f of ["tokens.css", "tailwind.css", "affectui-original.css"]) cpSync(
 cpSync("licenses", `${OUT}/licenses`, { recursive: true });
 cpSync("LICENSE", `${OUT}/LICENSE`);
 writeFileSync(`${OUT}/NOTICE.md`, readFileSync("NOTICE.md", "utf8").replace("# Notices\n", `# Notices\n\nWritten for the whole kit at ${REPO}. Paths are the ones there. This package has no Beautiful UI code in it.\n`));
-// npm shows the page without the repository next to it: pictures come from the site, links go to GitHub
+// npm shows the page without the repository next to it: pictures and links get their whole address there
+const RAW = REPO.replace("github.com", "raw.githubusercontent.com") + "/main";
 writeFileSync(`${OUT}/README.md`, readFileSync("README.md", "utf8")
-  .replace(/(src|srcset|href)="(?!https?:|#)(?:\.\/)?([^"]+)"/g, (_, a, path) => `${a}="${path.startsWith("public/") ? `${SITE}/${path.slice(7)}` : `${REPO}/blob/main/${path}`}"`)
-  .replace(/\]\((?!https?:|#)(?:\.\/)?([^)]+)\)/g, (_, path) => `](${path.startsWith("public/") ? `${SITE}/${path.slice(7)}` : `${REPO}/blob/main/${path}`})`));
+  .replace(/(src|srcset|href)="(?!https?:|#)(?:\.\/)?([^"]+)"/g, (_, a, path) => `${a}="${a === "href" ? `${REPO}/blob/main` : RAW}/${path}"`)
+  .replace(/\]\((?!https?:|#)(?:\.\/)?([^)]+)\)/g, (_, path) => `](${REPO}/blob/main/${path})`));
 
 const entry = (file) => ({ types: `./dist/${file}.d.ts`, default: `./dist/${file}.js` });
 writeFileSync(`${OUT}/package.json`, `${JSON.stringify({

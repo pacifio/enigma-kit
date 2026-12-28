@@ -13,9 +13,9 @@
 [![MIT](https://img.shields.io/badge/license-MIT-14b8a6)](LICENSE)
 [![React 19](https://img.shields.io/badge/React-19-14b8a6)](https://react.dev)
 
-<a href="https://enigma-kit.vercel.app/media/enigma-kit.mp4"><img src="public/media/enigma-kit.webp" width="100%" alt="The wall of components, tilted, and then each family of agent components lifted out of it with its count"></a>
+<a href="public/media/enigma-kit.mp4"><img src="public/media/enigma-kit.webp" width="100%" alt="The wall of components, tilted, and then each family of agent components lifted out of it with its count"></a>
 
-<sub>The full film: <a href="https://enigma-kit.vercel.app/media/enigma-kit.mp4">30 seconds, 60 fps</a></sub>
+<sub>The full film: <a href="public/media/enigma-kit.mp4">30 seconds, 60 fps</a></sub>
 
 </div>
 
