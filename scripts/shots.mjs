@@ -2,6 +2,7 @@
 //   npm run shots                      every demo that exists
 //   npm run shots -- agent-trail       one or more slugs
 //   npm run shots -- agent-trail --width 380
+//   npm run shots -- --film            the same pictures four times as sharp, dark only, for the film (scripts/video)
 //   npm run previews                   small pictures for the front page of the gallery, into public/previews/
 // Uses the Chrome that is already installed. Set CHROME_PATH if it isn't found.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -12,8 +13,9 @@ import { config } from "./stage/vite.mjs";
 const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const width = Number(flag("--width", 860));
-const previews = args.includes("--previews");
-const out = flag("--out", previews ? "public/previews" : "shots");
+const film = args.includes("--film");
+const previews = film || args.includes("--previews");
+const out = flag("--out", film ? "shots/film/tiles" : previews ? "public/previews" : "shots");
 const wanted = args.filter((a, i) => !a.startsWith("--") && !["--width", "--out"].includes(args[i - 1]));
 
 const catalog = JSON.parse(readFileSync("catalog.json", "utf8"));
@@ -60,9 +62,9 @@ const LIMIT = 45_000;
 async function demo(c) {
   const notes = new Set();
   // Light and dark at the same time, in pages of their own
-  await Promise.all(["light", "dark"].map(async (theme) => {
+  await Promise.all((film ? ["dark"] : ["light", "dark"]).map(async (theme) => {
     let late;
-    const page = await browser.newPage({ viewport: { width, height: previews ? 1400 : 560 }, deviceScaleFactor: 2, colorScheme: theme });
+    const page = await browser.newPage({ viewport: { width, height: previews ? 1400 : 560 }, deviceScaleFactor: film ? 4 : 2, colorScheme: theme });
     page.on("console", (m) => ["error", "warning"].includes(m.type()) && !m.text().includes("GL Driver Message") && notes.add(m.text().split("\n")[0].slice(0, 200)));
     page.on("pageerror", (e) => notes.add(`Crash: ${e.message.slice(0, 200)}${e.stack?.match(/\/(src|node_modules)\/[^\s)?]+/)?.[0].replace(/^/, " in ") ?? ""}`));
     const shoot = async () => {
@@ -95,12 +97,14 @@ async function demo(c) {
         }, c.kind === "beautiful" ? undefined : SHOW[c.slug]);
         if (theme === "light") sizes[`${c.kind}-${c.slug}`] = [Math.round((from.height / from.width) * 1000) / 1000, cut];
         const png = await page.screenshot({ animations: "disabled", clip: from, fullPage: true });
-        const webp = await page.evaluate(async (src) => {
+        const webp = await page.evaluate(async ([src, wide, quality]) => {
           const img = await createImageBitmap(await (await fetch(src)).blob());
-          const c = Object.assign(document.createElement("canvas"), { width: 800, height: Math.round((800 * img.height) / img.width) });
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          return c.toDataURL("image/webp", 0.8).split(",")[1];
-        }, `data:image/png;base64,${png.toString("base64")}`);
+          const c = Object.assign(document.createElement("canvas"), { width: wide, height: Math.round((wide * img.height) / img.width) });
+          const pen = c.getContext("2d");
+          pen.imageSmoothingQuality = "high";
+          pen.drawImage(img, 0, 0, c.width, c.height);
+          return c.toDataURL("image/webp", quality).split(",")[1];
+        }, [`data:image/png;base64,${png.toString("base64")}`, film ? 1760 : 800, film ? 0.95 : 0.8]);
         return writeFileSync(`${out}/${c.kind}-${c.slug}-${theme}.webp`, Buffer.from(webp, "base64"));
       }
       await page.locator("[data-stage]").screenshot({ animations: "disabled", path: `${out}/${c.kind === "beautiful" ? "beautiful-" : ""}${c.slug}-${theme}${width === 860 ? "" : `-${width}`}.png` }).catch(() => notes.add("Nothing to photograph"));
@@ -112,14 +116,14 @@ async function demo(c) {
   if (notes.size) bad++;
   console.log(`${notes.size ? "✗" : "✓"} ${c.kind}/${c.slug}${[...notes].map((n) => `\n    ${n}`).join("")}`);
 }
-// Three demos at a time: one server and one browser do the work, and the machine stays usable
+// A few demos at a time: one server and one browser do the work, and the machine stays usable
 const queue = [...list];
-await Promise.all([1, 2, 3].map(async () => {
+await Promise.all((film ? [1, 2, 3, 4] : [1, 2, 3]).map(async () => {
   while (queue.length) await demo(queue.shift());
 }));
 await browser.close();
 await server.close();
-if (previews) {
+if (previews && !film) {
   const file = "src/gallery/previews.json";
   const all = { ...(existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}), ...sizes };
   writeFileSync(file, `{\n${Object.keys(all).sort().map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(all[k])}`).join(",\n")}\n}\n`);

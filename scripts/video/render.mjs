@@ -1,12 +1,12 @@
-// The film about the kit, taken frame by frame in Chrome and put together with ffmpeg.
-//   npm run video                        public/media/enigma-kit.mp4, a poster and the loop for the README
-//   npm run video -- --at 1,5,9.5        only these moments, as pictures into shots/video/
-//   npm run video -- --fps 30            quicker, to look at the movement
-// Needs ffmpeg, and img2webp (brew install webp) for the loop.
-// Several pages work side by side, each on its own part of the film.
-import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
-import { cpus, tmpdir } from "node:os";
+// The film about the kit, in 4K. Every picture is computed from its moment, taken in Chrome and put together by ffmpeg.
+//   npm run video                        shots/film/enigma-kit-4k.mp4 to post, and what the README shows in public/media/
+//   npm run video -- --at 1,5,9.5        only these moments, as pictures into shots/film/at/
+//   npm run video -- --fresh             after a component changed: takes the pictures of all of them again
+//   npm run video -- --keep              leaves the running components as they were filmed last time
+// Needs ffmpeg, and img2webp (brew install webp) for the loop. In between it takes about 3 GB of disk.
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
@@ -14,10 +14,21 @@ import { config } from "../stage/vite.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
-const fps = Number(flag("--fps", 60));
-const moments = flag("--at", "")?.split(",").filter(Boolean).map(Number);
+const fps = 60;
+const moments = flag("--at", "").split(",").filter(Boolean).map(Number);
+const FILM = "shots/film";
 const OUT = "public/media";
 const began = Date.now();
+const say = (what) => console.log(`${String(Math.round((Date.now() - began) / 1000)).padStart(4)} s  ${what}`);
+
+/* ---------- One sharp picture of every component ---------- */
+
+const tiles = JSON.parse(readFileSync("catalog.json", "utf8")).filter((c) => args.includes("--fresh") || !existsSync(`${FILM}/tiles/${c.kind}-${c.slug}-dark.webp`));
+if (tiles.length) {
+  const done = spawnSync("node", ["scripts/shots.mjs", "--film", ...tiles.map((c) => `${c.kind}/${c.slug}`)], { encoding: "utf8" });
+  if (done.status) throw new Error(`Some pictures failed:\n${done.stdout.split("\n").filter((l) => !l.startsWith("✓")).join("\n")}${done.stderr}`);
+  say(`${tiles.length} pictures taken`);
+}
 
 const dir = mkdtempSync(join(tmpdir(), "enigma-film-"));
 const cacheDir = `node_modules/.vite/film-${process.pid}`;
@@ -25,104 +36,128 @@ process.on("exit", () => { rmSync(cacheDir, { recursive: true, force: true }); r
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(1));
 const server = await createServer({ ...config, cacheDir, optimizeDeps: { include: ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime", "@hugeicons/react"], noDiscovery: true }, server: { port: 0, hmr: false, watch: null } });
 await server.listen();
-const url = `${server.resolvedUrls.local[0]}scripts/video/index.html`;
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
+const base = `${server.resolvedUrls.local[0]}scripts/video/`;
+const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" }), args: ["--force-color-profile=srgb"] });
 const problems = new Set();
-
-async function open(live) {
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, colorScheme: "dark" });
+/** Chrome can get stuck without a word when memory is short. Then say so instead of waiting forever */
+const within = (seconds, what, work) => {
+  let late;
+  return Promise.race([work, new Promise((_, no) => { late = setTimeout(() => no(new Error(`${what} took longer than ${seconds} seconds. Close some programs and run it again.${[...problems].map((p) => `\n  ${p}`).join("")}`)), seconds * 1000); })]).finally(() => clearTimeout(late));
+};
+async function open(url, options) {
+  const page = await browser.newPage({ colorScheme: "dark", ...options });
   page.on("pageerror", (e) => problems.add(e.message));
   page.on("console", (m) => m.type() === "error" && problems.add(m.text().slice(0, 200)));
-  // Components that run get a clock that only moves when it is told to
-  if (live) await page.clock.install({ time: new Date("2026-01-05T10:00:00") });
-  await page.goto(url);
-  // Left alone it would run on by itself while the pictures are taken
-  if (live) await page.clock.pauseAt(new Date("2026-01-05T10:10:00"));
+  return { page, go: () => page.goto(base + url) };
+}
+async function stage() {
+  const { page, go } = await open("index.html", { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
+  await go();
   await page.waitForFunction(() => window.film);
-  await page.evaluate(() => window.film.loaded);
-  if (live) {
-    await page.evaluate(() => { window.film.start().then(() => (window.running = true)); });
-    for (let i = 0; i < 400 && !(await page.evaluate(() => window.running)); i++) await turn(page, 50);
-  }
+  await within(90, "Loading the pictures", page.evaluate(() => window.film.loaded));
   return page;
 }
-/** Moves timers, and then CSS animations, by the same amount */
-async function turn(page, ms) {
-  await page.clock.runFor(ms);
-  await page.evaluate(async (ms) => {
-    // React works through its own queue, which is not on the clock
-    for (let i = 0; i < 3; i++) await new Promise((done) => { const c = new MessageChannel(); c.port1.onmessage = done; c.port2.postMessage(0); });
-    for (const a of document.getAnimations()) {
-      a.pause();
-      const next = Number(a.currentTime ?? 0) + ms;
-      const over = Number(a.effect.getComputedTiming().endTime);
-      if (next >= over && Number.isFinite(over)) a.finish();
-      else a.currentTime = next;
-    }
-  }, ms);
-}
+const first = await stage();
+const { T, SHOT, FILMED, takes, numbers } = await first.evaluate(() => { const { T, SHOT, FILMED, takes, numbers } = window.film; return { T, SHOT, FILMED, takes, numbers }; });
+say("the wall is up");
 
-const first = await open(false);
-const { T, SHOT, numbers } = await first.evaluate(() => ({ T: window.film.T, SHOT: window.film.SHOT, numbers: window.film.numbers }));
-const isLive = (t) => t >= T.live - 0.1 && t < T.end + 0.1;
-const press = T.live + SHOT * 2 + 0.45;
+/* ---------- The components that run, filmed flat with four pixels to one ---------- */
 
-/** Takes the moments of one part, in order. A live part begins with the scene, whatever is wanted from it */
-async function take(page, live, list, name, type) {
-  let clock = T.live - 0.1;
-  let pressed = false;
-  for (const t of list) {
-    while (live && clock < t - 1e-6) {
-      const by = Math.min(1 / fps, t - clock);
-      clock += by;
-      await turn(page, Math.max(1, Math.round(clock * 1000) - Math.round((clock - by) * 1000)));
-      if (!pressed && clock >= press) {
-        pressed = true;
-        await page.evaluate(() => [...document.querySelectorAll('[data-stage="component/approval-card"] button')].find((b) => /^(Approve|Allow)/.test(b.textContent.trim()))?.click());
+async function film(id) {
+  const to = `${FILM}/takes/${id}`;
+  const count = Math.ceil((SHOT + 0.3) * FILMED);
+  if (args.includes("--keep") && existsSync(`${to}/${String(count - 1).padStart(4, "0")}.png`)) return;
+  rmSync(to, { recursive: true, force: true });
+  mkdirSync(to, { recursive: true });
+  const { page, go } = await open(`take.html?${id}`, { viewport: { width: 900, height: 900 }, deviceScaleFactor: 4 });
+  // Its clock stands still unless it is moved from here
+  await page.clock.install({ time: new Date("2026-01-05T10:00:00") });
+  await go();
+  await page.waitForFunction(() => window.begin);
+  await page.clock.pauseAt(new Date("2026-01-05T10:10:00"));
+  await page.evaluate(() => window.begin());
+  await page.waitForSelector("#take > *");
+  let clock = 0;
+  const turn = async (ms) => {
+    const whole = Math.round(clock + ms) - Math.round(clock);
+    clock += ms;
+    if (whole) await page.clock.runFor(whole);
+    await page.evaluate(async ([now, ms]) => {
+      window.tick(now);
+      // React works through its own queue, which is not on the clock
+      for (let i = 0; i < 3; i++) await new Promise((done) => { const c = new MessageChannel(); c.port1.onmessage = done; c.port2.postMessage(0); });
+      for (const a of document.getAnimations()) {
+        a.pause();
+        const next = Number(a.currentTime ?? 0) + ms;
+        const over = Number(a.effect.getComputedTiming().endTime);
+        if (next >= over && Number.isFinite(over)) a.finish();
+        else a.currentTime = next;
       }
-    }
-    await page.evaluate((t) => window.film.seek(t), t);
-    await page.screenshot({ path: name(t), type, ...(type === "jpeg" ? { quality: 96 } : {}) });
+    }, [clock, ms]);
+  };
+  for (let i = 0; i < 20; i++) await turn(50);
+  // All pictures have one size: the largest it will need
+  const box = await page.evaluate(async ([now, after]) => {
+    const root = document.getElementById("take");
+    const high = [];
+    for (const t of [now, now + after]) { window.tick(t); high.push(root.offsetHeight); }
+    window.tick(now);
+    return { x: 0, y: 0, width: root.offsetWidth, height: Math.max(...high) };
+  }, [clock, count * 1000 / FILMED]);
+  await page.setViewportSize({ width: box.width, height: box.height });
+  for (let i = 0; i < count; i++) {
+    if (id === "approval" && i === Math.round(FILMED * 1.05)) await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Approve").click());
+    await turn(1000 / FILMED);
+    await page.screenshot({ path: `${to}/${String(i).padStart(4, "0")}.png`, clip: box, omitBackground: true });
   }
+  await page.close();
+}
+if (!moments.length || moments.some((t) => t > T.live - 0.2 && t < T.end + 0.2)) {
+  await Promise.all(takes.map(film));
+  say(`${takes.length} running components filmed`);
 }
 
+/* ---------- The film ---------- */
+
+async function take(page, t, path, options) {
+  await within(60, `The picture at ${t.toFixed(2)} s`, page.evaluate((t) => window.film.seek(t), t));
+  await page.screenshot({ path, ...options });
+}
 if (moments.length) {
-  mkdirSync("shots/video", { recursive: true });
-  const name = (t) => `shots/video/${t.toFixed(2)}.png`;
-  const [still, moving] = [moments.filter((t) => !isLive(t)), moments.filter(isLive).sort((a, b) => a - b)];
-  await Promise.all([take(first, false, still, name, "png"), moving.length && open(true).then((p) => take(p, true, moving, name, "png"))]);
-  console.log(moments.map(name).join("\n"));
+  mkdirSync(`${FILM}/at`, { recursive: true });
+  for (const t of moments) await take(first, t, `${FILM}/at/${t.toFixed(3).padStart(6, "0")}.png`);
 } else {
   const total = Math.round(T.over * fps);
-  const all = Array.from({ length: total }, (_, i) => i);
-  const name = (t) => join(dir, `${String(Math.round(t * fps)).padStart(5, "0")}.jpg`);
-  const moving = all.filter((i) => isLive(i / fps));
-  const still = all.filter((i) => !isLive(i / fps));
-  // One page has the live scene. The others help themselves to short pieces of the rest until nothing is left
-  const pieces = [];
-  while (still.length) pieces.push(still.splice(0, 30));
-  const others = Math.max(1, Math.min(4, Math.floor(cpus().length / 2)));
-  await Promise.all([
-    open(true).then((p) => take(p, true, moving.map((i) => i / fps), name, "jpeg")),
-    ...Array.from({ length: others }, async (_, n) => {
-      const page = n ? await open(false) : first;
-      while (pieces.length) await take(page, false, pieces.shift().map((i) => i / fps), name, "jpeg");
-    }),
-  ]);
+  const name = (i) => join(dir, `${String(i).padStart(5, "0")}.jpg`);
+  // Each page helps itself to a short piece until nothing is left. More pages would need more memory than they save time
+  const pieces = Array.from({ length: Math.ceil(total / 30) }, (_, n) => Array.from({ length: Math.min(30, total - n * 30) }, (_, i) => n * 30 + i));
+  await Promise.all([0, 1, 2].map(async (n) => {
+    const page = n ? await stage() : first;
+    while (pieces.length) {
+      for (const i of pieces.shift()) await take(page, i / fps, name(i), { type: "jpeg", quality: 97 });
+      if (pieces.length % 15 === 0) say(`${pieces.length} of ${Math.ceil(total / 30)} pieces left`);
+    }
+  }));
+  say(`${total} pictures in 3840 × 2160`);
+  await browser.close();
   mkdirSync(OUT, { recursive: true });
   const ffmpeg = (...a) => execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...a], { stdio: "inherit" });
   const frames = ["-framerate", String(fps), "-i", join(dir, "%05d.jpg")];
-  ffmpeg(...frames, "-c:v", "libx264", "-preset", "medium", "-crf", "26", "-pix_fmt", "yuv420p", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", `${OUT}/enigma-kit.mp4`);
-  ffmpeg("-i", name(1), "-q:v", "3", `${OUT}/enigma-kit.jpg`);
+  const film = (crf, high, to) => ffmpeg(...frames, "-vf", `scale=-2:${high}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p`, "-c:v", "libx264", "-preset", "medium", "-crf", String(crf), "-x264-params", "aq-mode=3", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", to);
+  film(18, 2160, `${FILM}/enigma-kit-4k.mp4`);
+  // GitHub warns above 50 MB
+  film(27, 2160, `${OUT}/enigma-kit.mp4`);
+  say(`${FILM}/enigma-kit-4k.mp4, ${T.over.toFixed(1)} s at ${fps} fps`);
+  ffmpeg("-i", name(Math.round((T.agents - 0.6) * fps)), "-q:v", "2", `${OUT}/enigma-kit.jpg`);
   // GitHub shows no video from a repository, but it does play a WebP: the wall and the breakdown, small
   const slow = 15;
   mkdirSync(join(dir, "loop"));
-  ffmpeg("-t", String(T.live), ...frames, "-vf", `fps=${slow},scale=960:-1:flags=lanczos`, join(dir, "loop", "%04d.png"));
-  execFileSync("img2webp", ["-loop", "0", "-d", String(Math.round(1000 / slow)), "-lossy", "-q", "50", "-m", "4", ...readdirSync(join(dir, "loop")).sort().map((f) => join(dir, "loop", f)), "-o", `${OUT}/enigma-kit.webp`]);
-  console.log(`${OUT}/enigma-kit.mp4, ${T.over.toFixed(1)} s at ${fps} fps`);
+  ffmpeg("-t", String(T.live), ...frames, "-vf", `fps=${slow},scale=1000:-1:flags=lanczos`, join(dir, "loop", "%04d.png"));
+  execFileSync("img2webp", ["-loop", "0", "-d", String(Math.round(1000 / slow)), "-lossy", "-q", "42", "-m", "4", ...readdirSync(join(dir, "loop")).sort().map((f) => join(dir, "loop", f)), "-o", `${OUT}/enigma-kit.webp`], { stdio: "ignore" });
+  say(`${OUT}/enigma-kit.webp`);
 }
 await browser.close();
 await server.close();
 for (const p of problems) console.log(`✗ ${p}`);
-console.log(`${JSON.stringify(numbers.families)} ${numbers.agents} of ${numbers.all}. Took ${Math.round((Date.now() - began) / 1000)} s`);
+say(`${numbers.agents} of ${numbers.all} for agents`);
 process.exit(problems.size ? 1 : 0);

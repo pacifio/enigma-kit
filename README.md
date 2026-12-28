@@ -7,7 +7,7 @@
 **Interfaces for AI agents.**<br>
 259 React components that show what your agents do, what it costs and when they need you.
 
-[**See them all running →**](https://enigma-kit.vercel.app)
+[**See them all running →**](https://enigma.pacifio.dev)
 
 [![npm](https://img.shields.io/npm/v/enigma-kit?color=14b8a6&label=npm)](https://www.npmjs.com/package/enigma-kit)
 [![MIT](https://img.shields.io/badge/license-MIT-14b8a6)](LICENSE)
@@ -15,7 +15,7 @@
 
 <a href="public/media/enigma-kit.mp4"><img src="public/media/enigma-kit.webp" width="100%" alt="The wall of components, tilted, and then each family of agent components lifted out of it with its count"></a>
 
-<sub>The full film: <a href="public/media/enigma-kit.mp4">30 seconds, 60 fps</a></sub>
+<sub>The full film: <a href="public/media/enigma-kit.mp4">35 seconds in 4K</a></sub>
 
 </div>
 
@@ -51,9 +51,9 @@ export default function Page() {
 ```
 
 <table>
-<tr><td width="33%"><a href="https://enigma-kit.vercel.app/#component/agent-tree"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-agent-tree-dark.webp"><img alt="Agent Tree" src="public/previews/component-agent-tree-light.webp"></picture></a><br><sub><b>Agent Tree</b></sub></td><td width="33%"><a href="https://enigma-kit.vercel.app/#component/trace-waterfall"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-trace-waterfall-dark.webp"><img alt="Trace Waterfall" src="public/previews/component-trace-waterfall-light.webp"></picture></a><br><sub><b>Trace Waterfall</b></sub></td><td width="33%"><a href="https://enigma-kit.vercel.app/#component/approval-card"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-approval-card-dark.webp"><img alt="Approval Card" src="public/previews/component-approval-card-light.webp"></picture></a><br><sub><b>Approval Card</b></sub></td></tr>
-<tr><td width="33%"><a href="https://enigma-kit.vercel.app/#component/context-window"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-context-window-dark.webp"><img alt="Context Window" src="public/previews/component-context-window-light.webp"></picture></a><br><sub><b>Context Window</b></sub></td><td width="33%"><a href="https://enigma-kit.vercel.app/#component/agent-metro-map"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-agent-metro-map-dark.webp"><img alt="Agent Metro Map" src="public/previews/component-agent-metro-map-light.webp"></picture></a><br><sub><b>Agent Metro Map</b></sub></td><td width="33%"><a href="https://enigma-kit.vercel.app/#component/cost-waterfall"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-cost-waterfall-dark.webp"><img alt="Cost Waterfall" src="public/previews/component-cost-waterfall-light.webp"></picture></a><br><sub><b>Cost Waterfall</b></sub></td></tr>
-<tr><td width="33%"><a href="https://enigma-kit.vercel.app/#component/computer-use"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-computer-use-dark.webp"><img alt="Computer Use" src="public/previews/component-computer-use-light.webp"></picture></a><br><sub><b>Computer Use</b></sub></td><td width="33%"><a href="https://enigma-kit.vercel.app/#component/decision-tree"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-decision-tree-dark.webp"><img alt="Decision Tree" src="public/previews/component-decision-tree-light.webp"></picture></a><br><sub><b>Decision Tree</b></sub></td><td width="33%"><a href="https://enigma-kit.vercel.app/#block/mission-control"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/block-mission-control-dark.webp"><img alt="Mission Control" src="public/previews/block-mission-control-light.webp"></picture></a><br><sub><b>Mission Control</b></sub></td></tr>
+<tr><td width="33%"><a href="https://enigma.pacifio.dev/#component/agent-tree"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-agent-tree-dark.webp"><img alt="Agent Tree" src="public/previews/component-agent-tree-light.webp"></picture></a><br><sub><b>Agent Tree</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/#component/trace-waterfall"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-trace-waterfall-dark.webp"><img alt="Trace Waterfall" src="public/previews/component-trace-waterfall-light.webp"></picture></a><br><sub><b>Trace Waterfall</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/#component/approval-card"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-approval-card-dark.webp"><img alt="Approval Card" src="public/previews/component-approval-card-light.webp"></picture></a><br><sub><b>Approval Card</b></sub></td></tr>
+<tr><td width="33%"><a href="https://enigma.pacifio.dev/#component/context-window"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-context-window-dark.webp"><img alt="Context Window" src="public/previews/component-context-window-light.webp"></picture></a><br><sub><b>Context Window</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/#component/agent-metro-map"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-agent-metro-map-dark.webp"><img alt="Agent Metro Map" src="public/previews/component-agent-metro-map-light.webp"></picture></a><br><sub><b>Agent Metro Map</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/#component/cost-waterfall"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-cost-waterfall-dark.webp"><img alt="Cost Waterfall" src="public/previews/component-cost-waterfall-light.webp"></picture></a><br><sub><b>Cost Waterfall</b></sub></td></tr>
+<tr><td width="33%"><a href="https://enigma.pacifio.dev/#component/computer-use"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-computer-use-dark.webp"><img alt="Computer Use" src="public/previews/component-computer-use-light.webp"></picture></a><br><sub><b>Computer Use</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/#component/decision-tree"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-decision-tree-dark.webp"><img alt="Decision Tree" src="public/previews/component-decision-tree-light.webp"></picture></a><br><sub><b>Decision Tree</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/#block/mission-control"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/block-mission-control-dark.webp"><img alt="Mission Control" src="public/previews/block-mission-control-light.webp"></picture></a><br><sub><b>Mission Control</b></sub></td></tr>
 </table>
 
 ## 121 components made for agents
@@ -93,7 +93,7 @@ And what goes around them: **79** for the rest of the app (inputs, charts, navig
 **As your own code.** The site is a [shadcn](https://ui.shadcn.com/) registry. Add it to your `components.json`:
 
 ```json
-{ "registries": { "@enigma-kit": "https://enigma-kit.vercel.app/r/{name}.json" } }
+{ "registries": { "@enigma-kit": "https://enigma.pacifio.dev/r/{name}.json" } }
 ```
 
 ```bash

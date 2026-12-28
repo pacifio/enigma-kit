@@ -10,7 +10,7 @@ import { parseSync } from "vite";
 import { createLibrary } from "./library.mjs";
 
 const OUT = "package";
-const SITE = "https://enigma-kit.vercel.app";
+const SITE = "https://enigma.pacifio.dev";
 const REPO = "https://github.com/pacifio/enigma-kit";
 const kit = JSON.parse(readFileSync("package.json", "utf8"));
 

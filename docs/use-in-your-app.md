@@ -19,7 +19,7 @@ The kit is a shadcn registry of its own. `npm run dev` serves it, and `npm run b
 1. Your app needs a `components.json` (`npx shadcn@latest init` writes one). Add the registry to it, with the address your gallery runs at:
 
 ```json
-{ "registries": { "@enigma-kit": "https://enigma-kit.vercel.app/r/{name}.json" } }
+{ "registries": { "@enigma-kit": "https://enigma.pacifio.dev/r/{name}.json" } }
 ```
 
 For a kit you have changed, use the address of your own gallery, such as `http://localhost:3000/r/{name}.json`.
