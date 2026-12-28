@@ -2,10 +2,11 @@
 //   npm run video                        shots/film/enigma-kit-4k.mp4 to post, and what the README shows in public/media/
 //   npm run video -- --at 1,5,9.5        only these moments, as pictures into shots/film/at/
 //   npm run video -- --fresh             after a component changed: takes the pictures of all of them again
+//   npm run video -- --loop              only the README's loop again, out of the film that is there
 //   npm run video -- --keep              leaves the running components as they were filmed last time
 // Needs ffmpeg, and img2webp (brew install webp) for the loop. In between it takes about 3 GB of disk.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
@@ -19,6 +20,7 @@ const moments = flag("--at", "").split(",").filter(Boolean).map(Number);
 const FILM = "shots/film";
 const OUT = "public/media";
 const began = Date.now();
+const ffmpeg = (...a) => execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...a], { stdio: "inherit" });
 const say = (what) => console.log(`${String(Math.round((Date.now() - began) / 1000)).padStart(4)} s  ${what}`);
 
 /* ---------- One sharp picture of every component ---------- */
@@ -60,6 +62,31 @@ async function stage() {
 const first = await stage();
 const { T, SHOT, FILMED, takes, numbers } = await first.evaluate(() => { const { T, SHOT, FILMED, takes, numbers } = window.film; return { T, SHOT, FILMED, takes, numbers }; });
 say("the wall is up");
+
+/* ---------- The loop in the README ---------- */
+
+/**
+ * GitHub shows no video from a repository, but it does play a WebP. It is as wide as the column of a README on a sharp
+ * screen. Nearly every picture in it is stored whole, so it leaves out what can be left out: it ends with the
+ * breakdown, and hurries while the wall only drifts.
+ */
+function loop() {
+  const to = join(dir, "loop");
+  mkdirSync(to);
+  const slow = 15;
+  const parts = [{ from: 0.9, until: 4.8, speed: 1 }, { from: 4.8, until: T.agents - 0.2, speed: 2.5 }, { from: T.agents - 0.2, until: T.rest + 0.1, speed: 1 }];
+  parts.forEach((p, n) => ffmpeg("-ss", String(p.from), "-t", String(p.until - p.from), "-i", `${FILM}/enigma-kit-4k.mp4`, "-vf", `setpts=(PTS-STARTPTS)/${p.speed},fps=${slow},scale=1920:-1:flags=lanczos`, join(to, `${n}-%04d.png`)));
+  const pictures = readdirSync(to).sort().map((f) => join(to, f));
+  // Every picture whole (kmax 1): otherwise it keeps what is nearly the same from the one before, which on black leaves ghosts
+  execFileSync("img2webp", ["-loop", "0", "-kmin", "0", "-kmax", "1", "-d", String(Math.round(1000 / slow)), "-lossy", "-q", "52", "-m", "5", ...pictures, "-o", `${OUT}/enigma-kit.webp`], { stdio: "ignore" });
+  say(`${OUT}/enigma-kit.webp, ${(pictures.length / slow).toFixed(1)} s, ${(statSync(`${OUT}/enigma-kit.webp`).size / 1e6).toFixed(1)} MB`);
+}
+if (args.includes("--loop")) {
+  loop();
+  await browser.close();
+  await server.close();
+  process.exit(0);
+}
 
 /* ---------- The components that run, filmed flat with four pixels to one ---------- */
 
@@ -141,7 +168,6 @@ if (moments.length) {
   say(`${total} pictures in 3840 × 2160`);
   await browser.close();
   mkdirSync(OUT, { recursive: true });
-  const ffmpeg = (...a) => execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...a], { stdio: "inherit" });
   const frames = ["-framerate", String(fps), "-i", join(dir, "%05d.jpg")];
   const film = (crf, high, to) => ffmpeg(...frames, "-vf", `scale=-2:${high}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p`, "-c:v", "libx264", "-preset", "medium", "-crf", String(crf), "-x264-params", "aq-mode=3", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", to);
   film(18, 2160, `${FILM}/enigma-kit-4k.mp4`);
@@ -149,12 +175,7 @@ if (moments.length) {
   film(27, 2160, `${OUT}/enigma-kit.mp4`);
   say(`${FILM}/enigma-kit-4k.mp4, ${T.over.toFixed(1)} s at ${fps} fps`);
   ffmpeg("-i", name(Math.round((T.agents - 0.6) * fps)), "-q:v", "2", `${OUT}/enigma-kit.jpg`);
-  // GitHub shows no video from a repository, but it does play a WebP: the wall and the breakdown, small
-  const slow = 15;
-  mkdirSync(join(dir, "loop"));
-  ffmpeg("-t", String(T.live), ...frames, "-vf", `fps=${slow},scale=1000:-1:flags=lanczos`, join(dir, "loop", "%04d.png"));
-  execFileSync("img2webp", ["-loop", "0", "-d", String(Math.round(1000 / slow)), "-lossy", "-q", "42", "-m", "4", ...readdirSync(join(dir, "loop")).sort().map((f) => join(dir, "loop", f)), "-o", `${OUT}/enigma-kit.webp`], { stdio: "ignore" });
-  say(`${OUT}/enigma-kit.webp`);
+  loop();
 }
 await browser.close();
 await server.close();
