@@ -11,7 +11,9 @@ This kit contains third-party code under the MIT license. Keep the license texts
 
 Some illustrations and Beautiful UI components show logos of other companies (Slack, Notion, Gmail and others). MIT covers the code that draws them, not those trademarks. Swap them for the services your product really connects to.
 
-One of these files was changed: `src/beautiful/selection-actions.tsx` imports its helpers from this kit's folder.
+Two of these files were changed: `src/beautiful/selection-actions.tsx` imports its helpers from this kit's folder, and `src/components/ui/tooltip-clean.tsx` has an `arrow` (since 1.0.1).
+
+Two effects are after Skiper UI (https://skiper-ui.com) by @gurvinder-singh02, whose free version asks for attribution: the arrow of that tooltip, after Skiper 102, and `src/components/ui/gooey-button.tsx`, after Skiper 46, which is itself inspired by nextjs.org. Both were written anew for this kit, without Radix, Tailwind or Framer Motion.
 
 Sources, both read on 2026-12-26: https://github.com/flohoeller/affectui and https://www.beautifului.dev/
 

@@ -29,12 +29,12 @@ const cards = () => within(screen.getByRole("list")).getAllByRole("link");
 describe("the front page", () => {
   it("names the makers it is built on, with a way to each", () => {
     render(<Home entries={entries} />);
-    expect(screen.getByRole("link", { name: "affectUI" }).getAttribute("href")).toBe("https://www.affectui.com/");
+    expect(screen.getByRole("link", { name: "AffectUI" }).getAttribute("href")).toBe("https://www.affectui.com/");
     expect(screen.getByRole("link", { name: "Beautiful UI" }).getAttribute("href")).toBe("https://www.beautifului.dev/");
   });
   it("shows a card for everything, in the order of the menu", () => {
     render(<Home entries={entries} />);
-    expect(cards().map((a) => a.getAttribute("href"))).toEqual(entries.map((e) => `#${e.id}`));
+    expect(cards().map((a) => a.getAttribute("href"))).toEqual(entries.map((e) => `/${e.id}`));
   });
   it("searches from the keyboard, and shows everything again after Escape", async () => {
     render(<Home entries={entries} />);
@@ -42,7 +42,7 @@ describe("the front page", () => {
     await userEvent.keyboard("/");
     expect(document.activeElement).toBe(field);
     await userEvent.type(field, "agent tree");
-    await waitFor(() => expect(cards()[0].getAttribute("href")).toBe("#component/agent-tree"));
+    await waitFor(() => expect(cards()[0].getAttribute("href")).toBe("/component/agent-tree"));
     expect(cards().length).toBeLessThan(entries.length);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(cards()).toHaveLength(entries.length));

@@ -291,7 +291,7 @@ Written by `npm run coverage`. Don't edit it by hand.
 
 ## Added by this kit
 
-On neither site: the shell the gallery is made of.
+On neither site: the shell the gallery is made of, and what was added since.
 
 | Name | State | Family | Wave | Size |
 | --- | --- | --- | --- | --- |
@@ -300,6 +300,7 @@ On neither site: the shell the gallery is made of.
 | [Nav Panel](specs/components/nav-panel.md) | ✓ Built here | shell | – | – |
 | [Code Tabs](specs/components/code-tabs.md) | ✓ Built here | shell | – | – |
 | [App Shell](specs/components/app-shell.md) | ✓ Built here | shell | – | – |
+| [Gooey Button](specs/components/gooey-button.md) | ✓ Built here | shell | – | – |
 
 ## Beautiful UI
 

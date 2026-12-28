@@ -5453,6 +5453,28 @@
   "needs": []
  },
  {
+  "slug": "gooey-button",
+  "name": "Gooey Button",
+  "kind": "component",
+  "section": "Buttons",
+  "tier": "kit",
+  "file": "src/components/ui/gooey-button.tsx",
+  "demo": "src/gallery/demos/gooey-button.tsx",
+  "spec": "specs/components/gooey-button.md",
+  "about": "A round button that lets go of a small card like a drop: it stretches, tears off and grows, and melts back when the pointer leaves",
+  "url": "",
+  "wave": 0,
+  "order": 0,
+  "engine": "shell",
+  "kernel": [
+   "Style",
+   "useControllable",
+   "useSize"
+  ],
+  "ui": [],
+  "needs": []
+ },
+ {
   "slug": "agent-gallery",
   "name": "Agent Gallery",
   "kind": "block",

@@ -18,7 +18,9 @@ React 19, TypeScript, plain CSS inside each component, Vitest. The gallery is a 
 | `src/components/ui/`, `src/blocks/` | `*-clean.tsx` came with affectUI (MIT). Files without `-clean` are built here |
 | `src/beautiful/` | Beautiful UI (MIT) |
 | `src/gallery/demos/` | One demo per component. The gallery finds new files by itself |
-| `src/app/` | The Next.js app: the gallery's page, and the registry under `/r/` and `/library/` |
+| `src/gallery/changelog.ts` | What changed in which version. The gallery shows it under Changelog, with everything new running. Add to it with every change people can see |
+| `src/gallery/prompts.ts`, `src/gallery/texts.ts` | For other agents: what “Copy prompt” copies, and every page as Markdown |
+| `src/app/` | The Next.js app: one static page per item, `/md/…` and `llms.txt` for agents, the sitemap, and the registry under `/r/` and `/library/` |
 | `catalog.json` | Every item with file, spec, family, wave and dependencies. Search it instead of guessing names |
 | `reference/affectui/` | The vendor's own MIT documentation: props, keyboard, edge cases for all items |
 

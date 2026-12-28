@@ -1,6 +1,6 @@
 {
   "name": "enigma-kit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Enigma Kit, a design system for AI-agent interfaces: tokens, kernel, MIT components, specs for the rest, and Claude Code instructions.",

@@ -5,7 +5,7 @@
 # Enigma Kit
 
 **Interfaces for AI agents.**<br>
-259 React components that show what your agents do, what it costs and when they need you.
+260 React components that show what your agents do, what it costs and when they need you.
 
 [**See them all running →**](https://enigma.pacifio.dev)
 
@@ -51,9 +51,9 @@ export default function Page() {
 ```
 
 <table>
-<tr><td width="33%"><a href="https://enigma.pacifio.dev/#component/agent-tree"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-agent-tree-dark.webp"><img alt="Agent Tree" src="public/previews/component-agent-tree-light.webp"></picture></a><br><sub><b>Agent Tree</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/#component/trace-waterfall"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-trace-waterfall-dark.webp"><img alt="Trace Waterfall" src="public/previews/component-trace-waterfall-light.webp"></picture></a><br><sub><b>Trace Waterfall</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/#component/approval-card"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-approval-card-dark.webp"><img alt="Approval Card" src="public/previews/component-approval-card-light.webp"></picture></a><br><sub><b>Approval Card</b></sub></td></tr>
-<tr><td width="33%"><a href="https://enigma.pacifio.dev/#component/context-window"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-context-window-dark.webp"><img alt="Context Window" src="public/previews/component-context-window-light.webp"></picture></a><br><sub><b>Context Window</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/#component/agent-metro-map"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-agent-metro-map-dark.webp"><img alt="Agent Metro Map" src="public/previews/component-agent-metro-map-light.webp"></picture></a><br><sub><b>Agent Metro Map</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/#component/cost-waterfall"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-cost-waterfall-dark.webp"><img alt="Cost Waterfall" src="public/previews/component-cost-waterfall-light.webp"></picture></a><br><sub><b>Cost Waterfall</b></sub></td></tr>
-<tr><td width="33%"><a href="https://enigma.pacifio.dev/#component/computer-use"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-computer-use-dark.webp"><img alt="Computer Use" src="public/previews/component-computer-use-light.webp"></picture></a><br><sub><b>Computer Use</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/#component/decision-tree"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-decision-tree-dark.webp"><img alt="Decision Tree" src="public/previews/component-decision-tree-light.webp"></picture></a><br><sub><b>Decision Tree</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/#block/mission-control"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/block-mission-control-dark.webp"><img alt="Mission Control" src="public/previews/block-mission-control-light.webp"></picture></a><br><sub><b>Mission Control</b></sub></td></tr>
+<tr><td width="33%"><a href="https://enigma.pacifio.dev/component/agent-tree"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-agent-tree-dark.webp"><img alt="Agent Tree" src="public/previews/component-agent-tree-light.webp"></picture></a><br><sub><b>Agent Tree</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/component/trace-waterfall"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-trace-waterfall-dark.webp"><img alt="Trace Waterfall" src="public/previews/component-trace-waterfall-light.webp"></picture></a><br><sub><b>Trace Waterfall</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/component/approval-card"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-approval-card-dark.webp"><img alt="Approval Card" src="public/previews/component-approval-card-light.webp"></picture></a><br><sub><b>Approval Card</b></sub></td></tr>
+<tr><td width="33%"><a href="https://enigma.pacifio.dev/component/context-window"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-context-window-dark.webp"><img alt="Context Window" src="public/previews/component-context-window-light.webp"></picture></a><br><sub><b>Context Window</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/component/agent-metro-map"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-agent-metro-map-dark.webp"><img alt="Agent Metro Map" src="public/previews/component-agent-metro-map-light.webp"></picture></a><br><sub><b>Agent Metro Map</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/component/cost-waterfall"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-cost-waterfall-dark.webp"><img alt="Cost Waterfall" src="public/previews/component-cost-waterfall-light.webp"></picture></a><br><sub><b>Cost Waterfall</b></sub></td></tr>
+<tr><td width="33%"><a href="https://enigma.pacifio.dev/component/computer-use"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-computer-use-dark.webp"><img alt="Computer Use" src="public/previews/component-computer-use-light.webp"></picture></a><br><sub><b>Computer Use</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/component/decision-tree"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/component-decision-tree-dark.webp"><img alt="Decision Tree" src="public/previews/component-decision-tree-light.webp"></picture></a><br><sub><b>Decision Tree</b></sub></td><td width="33%"><a href="https://enigma.pacifio.dev/block/mission-control"><picture><source media="(prefers-color-scheme: dark)" srcset="public/previews/block-mission-control-dark.webp"><img alt="Mission Control" src="public/previews/block-mission-control-light.webp"></picture></a><br><sub><b>Mission Control</b></sub></td></tr>
 </table>
 
 ## 121 components made for agents
@@ -75,7 +75,7 @@ export default function Page() {
 | **4** | Agent tables | Decision Table, Conflict Radar, Rerank List |
 | **2** | Treemaps | Context Map, Repo Map |
 
-And what goes around them: **79** for the rest of the app (inputs, charts, navigation, dialogs), **22** whole blocks, **10** for chat, and **27** extra from Beautiful UI.
+And what goes around them: **80** for the rest of the app (inputs, charts, navigation, dialogs), **22** whole blocks, **10** for chat, and **27** extra from Beautiful UI.
 
 ## Why it holds together
 
@@ -86,7 +86,7 @@ And what goes around them: **79** for the rest of the app (inputs, charts, navig
 - **Made to be used.** Keyboard, screen readers, reduced motion, phones, and the states nobody designs: empty, failed, far too many.
 - **Tested.** More than 2,400 tests.
 
-## Three ways to use it
+## Four ways to use it
 
 **As a package.** `enigma-kit/<name>` for one component, `enigma-kit/kernel` for the layouts, clock and types underneath. Works with server components.
 
@@ -110,6 +110,8 @@ The component, what it is built on and the tokens land in your project. Edit wha
 /ds-check          reviews what is there
 ```
 
+**With any coding agent.** Each component on the site has a “Copy prompt” button, and every page a twin in Markdown. [llms.txt](https://enigma.pacifio.dev/llms.txt) lists them all.
+
 The 27 extras are not in the npm package: they need Tailwind 4 and come from their maker. Each one's page on the site has its command.
 
 ## Credits
@@ -118,6 +120,8 @@ Enigma Kit stands on two MIT libraries. If you like what you see, go and star th
 
 - **[affectUI](https://www.affectui.com/)** by Florian Höller. The clean look, 51 components, 2 blocks and the illustrations are his originals.
 - **[Beautiful UI](https://www.beautifului.dev/)** by Shane Levine. The 27 components under "Extra".
+
+Two effects are after [Skiper UI](https://skiper-ui.com) by [@gurvinder-singh02](https://gxuri.me), written anew here: the arrow of the tooltip and the Gooey Button.
 
 affectUI also sells a Pro plan. 174 items here cover the same ideas as Pro items, but they are not his files: they were written for this kit, from its own specs and on its own kernel, with Claude Code. No Pro source is in this repository. If you want the originals, [buy them](https://www.affectui.com/). They use the same tokens and [install right into this kit](docs/use-in-your-app.md#official-affectui-pro-files).
 

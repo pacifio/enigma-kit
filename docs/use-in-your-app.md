@@ -34,6 +34,8 @@ What it is built on comes along: the tokens (merged into your stylesheet), the k
 
 The tokens don't touch your page itself. For the black background, give it to `body`: `background: var(--ds-page); color: var(--ds-ink); font: 400 13px/20px var(--ds-font)`.
 
+For a coding agent, each component has a “Copy prompt” button. Its page as Markdown is at `/md/component/agent-tree.md`, and `/llms.txt` lists them all.
+
 Every page of the gallery has the command, a React example, the same thing as plain HTML and CSS, and a table of props. The HTML is a still: it looks right in both themes, but nothing in it reacts. Take it for a mock-up, an email or another framework, and React for the real thing.
 
 Beautiful UI's components come from their maker's registry; their pages show that command. They need Tailwind 4.

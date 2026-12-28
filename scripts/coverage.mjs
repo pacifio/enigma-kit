@@ -88,7 +88,7 @@ ${sections.map((s) => { const l = affect.filter((c) => c.kind === "component" &&
 
 ${table(affect.filter((c) => c.kind === "block"))}
 
-${extra.length ? `## Added by this kit\n\nOn neither site: the shell the gallery is made of.\n\n${table(extra)}\n\n` : ""}## Beautiful UI
+${extra.length ? `## Added by this kit\n\nOn neither site: the shell the gallery is made of, and what was added since.\n\n${table(extra)}\n\n` : ""}## Beautiful UI
 
 ${["| Name | State | Closest in affectUI | Decision |", "| --- | --- | --- | --- |", ...beautiful.map((c) => `| [${c.name}](${c.spec}) | ${stateOf(c) ? `✓ ${WORD[stateOf(c)]}` : "Run `npm run sync:beautiful`"} | ${c.near ?? "–"} | ${c.verdict} |`)].join("\n")}
 `;

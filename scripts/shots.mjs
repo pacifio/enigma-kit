@@ -55,7 +55,7 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 clearTimeout(stuck);
 let bad = 0;
 /** What a preview shows where the first example of the demo isn't the one: it begins with a caption, or with a switch */
-const SHOW = { "running-now": "div > div:nth-child(3)", "support-sidebar": ".ds-side", "command-menu": ".ds-cmdk__card", "stat-card": "div > div:nth-child(2)", separator: "div", "icon-button": "div", "hover-card": "span" };
+const SHOW = { "running-now": "div > div:nth-child(3)", "support-sidebar": ".ds-side", "command-menu": ".ds-cmdk__card", "stat-card": "div > div:nth-child(2)", separator: "div", "icon-button": "div", "gooey-button": "div", "hover-card": "span" };
 /** Of the previews: height by width, and whether the example goes on below */
 const sizes = {};
 const LIMIT = 45_000;

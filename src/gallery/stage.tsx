@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode, type Ref } from "react";
+import { useInBrowser } from "./browser";
 import { beautifulCss, type Entry } from "./entries";
 
 const cached = new Map<string, ReturnType<typeof lazy>>();
@@ -11,17 +12,18 @@ const demoOf = (e: Entry) => (cached.has(e.id) ? cached.get(e.id)! : (cached.set
 // Beautiful UI components fill what they are given; these need more than a card's width
 const WIDE: Record<string, number> = { "records-table": 720, "filter-table": 460, "selection-actions": 460, "diff-table": 420 };
 
-/** A demo that runs. Shared by the pages and the pictures */
+/** A demo that runs. Shared by the pages and the pictures. Only in a browser: many demos begin with what time it is */
 export function Stage({ entry, still, onReady, ref, className }: { entry: Entry; still?: boolean; onReady?: () => void; ref?: Ref<HTMLDivElement>; className?: string }) {
   const Demo = demoOf(entry);
+  const here = useInBrowser();
   return (
     <div className={`g-stage${className ? ` ${className}` : ""}`} data-stage={entry.id} ref={ref}>
-      <Catch>
+      {here && <Catch>
         <Suspense fallback={null}>
           {entry.kind === "beautiful" ? <><BeautifulStyles /><div style={{ width: WIDE[entry.slug] ?? 380 }}><Demo /></div></> : <Demo still={still} />}
           {onReady && <Mounted then={onReady} />}
         </Suspense>
-      </Catch>
+      </Catch>}
     </div>
   );
 }

@@ -23,6 +23,9 @@ import {
  * skip-delay window), so you can run along a toolbar and read every name. It lives in the top layer, so no card's
  * overflow cuts it, and flips to stay on screen. An optional shortcut sits inside it (⌘K). Never interactive content.
  * The styles are injected below, so no extra files are needed.
+ *
+ * Changed in Enigma Kit 1.0.1: `arrow`, a small tip that points at the trigger. The idea came from Skiper UI's border
+ * arrow tooltip (https://skiper-ui.com); the shape and the code are this kit's own.
  */
 
 export type TooltipProps = {
@@ -36,7 +39,9 @@ export type TooltipProps = {
   side?: "top" | "bottom" | "left" | "right";
   /** Which edges line up: start · center · end (start is the left, or the right in RTL) */
   align?: "start" | "center" | "end";
-  /** Gap to the trigger in px */
+  /** A small tip that points at the middle of the trigger, also when the label had to flip or move over */
+  arrow?: boolean;
+  /** Gap to the trigger in px. With an arrow it is measured from the tip */
   offset?: number;
   /** How long the pointer rests on the trigger before it shows, in ms – keyboard focus shows it at once */
   delay?: number;
@@ -53,6 +58,8 @@ export type TooltipProps = {
 const SKIP = 300;
 /** The pointer may cross the gap onto the label without it closing (so it can be read under a magnifier) */
 const GRACE = 120;
+/** The tip: as wide as its foot, and as high as it stands out */
+const ARROW = { width: 16, height: 6 };
 
 /** Only one label at a time on the page – and the skip-delay window that makes neighbours show at once */
 const group: { current: { close: () => void } | null; warmUntil: number } = { current: null, warmUntil: 0 };
@@ -63,7 +70,8 @@ export function Tooltip({
   children,
   side = "top",
   align = "center",
-  offset = 6,
+  arrow = false,
+  offset = arrow ? 2 : 6,
   delay = 500,
   disabled,
   open: openProp,
@@ -141,7 +149,7 @@ export function Tooltip({
     showLayer(el);
     const update = () => {
       const a = trigger.current;
-      if (a) place(el, a, side, align, offset);
+      if (a) place(el, a, side, align, offset + (arrow ? ARROW.height : 0));
     };
     update();
     window.addEventListener("resize", update);
@@ -154,7 +162,7 @@ export function Tooltip({
       ro?.disconnect();
       hideLayer(el);
     };
-  }, [open, side, align, offset]);
+  }, [open, side, align, offset, arrow]);
 
   // Escape closes it first – caught early, so a dialog around it stays open
   useEffect(() => {
@@ -249,6 +257,11 @@ export function Tooltip({
               {shortcut}
             </kbd>
           )}
+          {arrow && (
+            <svg className="ui-tipc__arrow" width={ARROW.width} height={ARROW.height} viewBox="0 0 16 6" aria-hidden="true">
+              <path d="M0 0h16c-2.2 0-3.4.9-4.6 2.2L9.2 4.9a1.6 1.6 0 0 1-2.4 0L4.6 2.2C3.4.9 2.2 0 0 0Z" />
+            </svg>
+          )}
         </span>
       )}
     </>
@@ -299,6 +312,11 @@ function place(el: HTMLElement, trigger: HTMLElement, side: "top" | "bottom" | "
   el.style.top = `${Math.round(top)}px`;
   el.style.left = `${Math.round(left)}px`;
   el.dataset.side = s;
+  // Where the arrow points: the middle of the trigger, but never into the round corners of the label
+  const long = s === "top" || s === "bottom" ? w : h;
+  const middle = s === "top" || s === "bottom" ? r.left + r.width / 2 - Math.round(left) : r.top + r.height / 2 - Math.round(top);
+  const inset = Math.min(long / 2, ARROW.width / 2 + 4);
+  el.style.setProperty("--ui-tipc-at", `${Math.min(Math.max(inset, middle), long - inset)}px`);
 }
 
 /* ---------- Styles ---------- */
@@ -353,6 +371,16 @@ const css = /* css */ `
   color: var(--ui-tipc-muted);
   white-space: nowrap;
 }
+
+/* The arrow is drawn pointing down, and turned for the other sides */
+.ui-tipc__arrow { position: absolute; display: block; fill: var(--ui-tipc-bg); pointer-events: none; }
+.ui-tipc[data-side="top"] > .ui-tipc__arrow { top: 100%; left: var(--ui-tipc-at, 50%); margin-left: -8px; }
+.ui-tipc[data-side="bottom"] > .ui-tipc__arrow { bottom: 100%; left: var(--ui-tipc-at, 50%); margin-left: -8px; transform: rotate(180deg); }
+/* Turned by a quarter it is 6 by 16, around the same middle. One line is hardly higher than its round corners, so the
+   foot is cut to the straight part between them */
+.ui-tipc:is([data-side="left"], [data-side="right"]) > .ui-tipc__arrow { clip-path: polygon(3px 0, 13px 0, 10px 100%, 6px 100%); }
+.ui-tipc[data-side="left"] > .ui-tipc__arrow { left: 100%; top: var(--ui-tipc-at, 50%); margin: -3px 0 0 -5px; transform: rotate(-90deg); }
+.ui-tipc[data-side="right"] > .ui-tipc__arrow { right: 100%; top: var(--ui-tipc-at, 50%); margin: -3px -5px 0 0; transform: rotate(90deg); }
 
 /* It drifts in 2px from the trigger's side; a neighbour in the skip-delay window shows at once */
 .ui-tipc[data-side="bottom"] { animation-name: ui-tipc-in-down; }

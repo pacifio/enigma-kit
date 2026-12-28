@@ -6,6 +6,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control-clean";
 import { AgentMark, Announce, keysTaken, plural, rankBy, useSize } from "@/kernel";
 import { groupOf, type Entry } from "./entries";
 import pictures from "./previews.json";
+import { hrefOf } from "./site";
 
 /*
  * The front page: one wall with a picture of everything. Every picture keeps its own height, and each card goes into
@@ -33,13 +34,16 @@ export function pack(heights: number[], columns: number, width: number, gap = GA
 
 export function Home({ entries }: { entries: Entry[] }) {
   const [query, setQuery] = useState("");
-  const [size, setSize] = useState<"small" | "large">(() => (localStorage.getItem("cards") === "large" ? "large" : "small"));
+  const [size, setSize] = useState<"small" | "large">("small");
+  useLayoutEffect(() => { if (localStorage.getItem("cards") === "large") setSize("large"); }, []);
   const q = useDeferredValue(query).trim();
   const list = useMemo(() => rankBy(entries, q, (e) => ({ label: e.name, more: `${e.slug} ${groupOf(e)} ${e.about}` })), [entries, q]);
 
   const field = useRef<HTMLInputElement>(null);
   const wall = useRef<HTMLUListElement>(null);
-  const { width } = useSize(wall);
+  const { width: measured } = useSize(wall);
+  // The HTML from the server has every card, for whoever reads it without a browser. They show once the width is known
+  const width = measured || 1100;
   const most = Math.min(6, Math.max(1, Math.round(width / 370)));
   const columns = size === "large" ? Math.max(1, most - 1) : most;
   const { places, height } = useMemo(() => {
@@ -49,8 +53,8 @@ export function Home({ entries }: { entries: Entry[] }) {
 
   // Cards glide when the person searches or changes their size, not while the window is being dragged
   const last = useRef(width);
-  const glide = last.current === width && width > 0;
-  useLayoutEffect(() => { last.current = width; });
+  const glide = last.current === measured && measured > 0;
+  useLayoutEffect(() => { last.current = measured; });
 
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -78,7 +82,7 @@ export function Home({ entries }: { entries: Entry[] }) {
         <span className="g-hero__marks" aria-hidden="true">{["lead", "scout", "coder", "tester", "writer"].map((id) => <AgentMark key={id} id={id} size={24} working />)}</span>
         <h1>Interfaces for AI Agents</h1>
         <p><span>{entries.length} components that show what agents do,</span> <span>what it costs and when they need you.</span></p>
-        <p className="g-hero__thanks">Built on the MIT work of <a href="https://www.affectui.com/" target="_blank" rel="noreferrer">affectUI</a> by Florian Höller and <a href="https://www.beautifului.dev/" target="_blank" rel="noreferrer">Beautiful UI</a> by Shane Levine.</p>
+        <p className="g-hero__thanks">Built on the MIT work of <a href="https://www.affectui.com/" target="_blank" rel="noreferrer">AffectUI</a> by Florian Höller and <a href="https://www.beautifului.dev/" target="_blank" rel="noreferrer">Beautiful UI</a> by Shane Levine.</p>
       </header>
       <div className="g-search" role="search">
         <HugeiconsIcon icon={Search01Icon} size={16} strokeWidth={1.5} />
@@ -87,7 +91,7 @@ export function Home({ entries }: { entries: Entry[] }) {
           onChange={(e) => search(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Escape") search("");
-            else if (e.key === "Enter" && q && list[0]) location.hash = list[0].id;
+            else if (e.key === "Enter" && q && list[0]) wall.current?.querySelector<HTMLElement>("a")?.click();
           }}
         />
         {q ? <span className="g-search__count">{list.length} of {entries.length}</span> : <Kbd keys="/" size="md" aria-hidden="true" />}
@@ -104,8 +108,8 @@ export function Home({ entries }: { entries: Entry[] }) {
         )}
       </div>
       <div className="g-wall" data-filtered={q ? "" : undefined}>
-        <ul ref={wall} style={{ height }} data-glide={glide || undefined}>
-          {width > 0 && list.map((e, i) => <Card key={e.id} entry={e} at={places[i]} />)}
+        <ul ref={wall} style={{ height }} data-glide={glide || undefined} data-ready={measured > 0 || undefined}>
+          {list.map((e, i) => <Card key={e.id} entry={e} at={places[i]} />)}
         </ul>
         {!list.length && <p className="g-wall__none">Nothing found for “{q}”.</p>}
       </div>
@@ -119,9 +123,9 @@ function Card({ entry: e, at }: { entry: Entry; at: { x: number; y: number; widt
   const cut = known[`${e.kind}-${e.slug}`]?.[1];
   return (
     <li style={{ width: at.width, height: at.height, transform: `translate(${at.x}px, ${at.y}px)` }}>
-      <a className="g-card" href={`#${e.id}`} title={e.about}>
+      <a className="g-card" href={hrefOf(e.id)} title={e.about}>
         <span className="g-card__pic" data-cut={cut || undefined} aria-hidden="true">
-          {bare ? <AgentMark id={e.slug} size={40} /> : ["light", "dark"].map((t) => <img key={t} data-theme-only={t} src={`./previews/${e.kind}-${e.slug}-${t}.webp`} alt="" loading="lazy" decoding="async" onError={() => setBare(true)} />)}
+          {bare ? <AgentMark id={e.slug} size={40} /> : ["light", "dark"].map((t) => <img key={t} data-theme-only={t} src={`/previews/${e.kind}-${e.slug}-${t}.webp`} alt="" loading="lazy" decoding="async" onError={() => setBare(true)} />)}
         </span>
         <span className="g-card__name">{e.name}</span>
         <span className="g-card__group">{groupOf(e)}</span>

@@ -2,14 +2,15 @@ import type { ReactNode } from "react";
 
 /* Just enough Markdown for this kit's own specs: headings, tables, lists, paragraphs, code, bold, links */
 
-function inline(text: string): ReactNode[] {
+/** One line: code, bold, links */
+export function inline(text: string): ReactNode[] {
   return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/).map((part, i) => {
     if (part.startsWith("`")) return <code key={i}>{part.slice(1, -1)}</code>;
     if (part.startsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (!link) return part;
     const spec = link[2].match(/\.\.\/(components|blocks)\/([\w-]+)\.md$/);
-    return spec ? <a key={i} href={`#${spec[1].slice(0, -1)}/${spec[2]}`}>{link[1]}</a> : /^https?:/.test(link[2]) ? <a key={i} href={link[2]} target="_blank" rel="noreferrer">{link[1]}</a> : <span key={i}>{link[1]}</span>;
+    return spec ? <a key={i} href={`/${spec[1].slice(0, -1)}/${spec[2]}`}>{link[1]}</a> : /^https?:/.test(link[2]) ? <a key={i} href={link[2]} target="_blank" rel="noreferrer">{link[1]}</a> : <span key={i}>{link[1]}</span>;
   });
 }
 
