@@ -1,0 +1,15 @@
+# Vercel reads this instead of .gitignore, so everything from there is repeated. Keep the two in step
+node_modules/
+dist/
+out/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+shots/
+.env
+.env.*
+*.log
+.DS_Store
+.vercel
+.env*
+/package/
