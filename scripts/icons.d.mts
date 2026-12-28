@@ -1,2 +1,2 @@
-export function splitIcons(code: string): string;
+export function splitIcons(code: string, from: string): string;
 export function icons(): import("vite").Plugin;

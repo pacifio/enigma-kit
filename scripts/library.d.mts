@@ -5,7 +5,8 @@ export interface RegistryEntry {
 }
 export function createLibrary(): {
   names(): string[];
+  components(): string[];
+  index(): object;
   entry(name: string): RegistryEntry | null;
-  docs(name: string): { usage: string | null; props: { name: string; rows: unknown[] } | null };
+  docs(name: string): { usage: string | null; props: { name: string; rows: unknown[] } | null } | null;
 };
-export function library(): import("vite").Plugin;

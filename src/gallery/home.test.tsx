@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { entries } from "./entries";
@@ -23,10 +23,18 @@ describe("pack", () => {
   });
 });
 
+/** The cards of the wall, without the links in the text above it */
+const cards = () => within(screen.getByRole("list")).getAllByRole("link");
+
 describe("the front page", () => {
+  it("names the makers it is built on, with a way to each", () => {
+    render(<Home entries={entries} />);
+    expect(screen.getByRole("link", { name: "affectUI" }).getAttribute("href")).toBe("https://www.affectui.com/");
+    expect(screen.getByRole("link", { name: "Beautiful UI" }).getAttribute("href")).toBe("https://www.beautifului.dev/");
+  });
   it("shows a card for everything, in the order of the menu", () => {
     render(<Home entries={entries} />);
-    expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(entries.map((e) => `#${e.id}`));
+    expect(cards().map((a) => a.getAttribute("href"))).toEqual(entries.map((e) => `#${e.id}`));
   });
   it("searches from the keyboard, and shows everything again after Escape", async () => {
     render(<Home entries={entries} />);
@@ -34,10 +42,10 @@ describe("the front page", () => {
     await userEvent.keyboard("/");
     expect(document.activeElement).toBe(field);
     await userEvent.type(field, "agent tree");
-    await waitFor(() => expect(screen.getAllByRole("link")[0].getAttribute("href")).toBe("#component/agent-tree"));
-    expect(screen.getAllByRole("link").length).toBeLessThan(entries.length);
+    await waitFor(() => expect(cards()[0].getAttribute("href")).toBe("#component/agent-tree"));
+    expect(cards().length).toBeLessThan(entries.length);
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(entries.length));
+    await waitFor(() => expect(cards()).toHaveLength(entries.length));
   });
   it("says so when nothing is found", async () => {
     render(<Home entries={entries} />);

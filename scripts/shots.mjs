@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "vite";
 import { chromium } from "playwright-core";
+import { config } from "./stage/vite.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -33,7 +34,8 @@ for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exi
 // Vite would look for them itself, but reads every demo for it and gets stuck on a file someone is still writing
 const include = new Set(["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime"]);
 for (const f of readdirSync("src", { recursive: true })) {
-  if (!/\.tsx?$/.test(f) || /\.test\.|test-setup/.test(f)) continue;
+  // src/app is the Next.js site, which isn't on this stage
+  if (!/\.tsx?$/.test(f) || /\.test\.|test-setup|^app[\\/]/.test(f)) continue;
   for (const [, name] of readFileSync(`src/${f}`, "utf8").matchAll(/(?:from|import)\s*\(?\s*["']([^."'][^"'\s]*)["']/g)) {
     // Icons are loaded one by one, see scripts/icons.mjs
     if (!name.startsWith("@/") && !/^(@hugeicons\/core-free-icons|iconoir-react)$/.test(name) && existsSync(`node_modules/${name.split("/").slice(0, name.startsWith("@") ? 2 : 1).join("/")}`)) include.add(name);
@@ -44,7 +46,7 @@ const stuck = setTimeout(() => {
   console.error("Vite or Chrome did not start within 40 seconds. Run it again.");
   process.exit(1);
 }, 40_000);
-const server = await createServer({ cacheDir, optimizeDeps: { include: [...include], noDiscovery: true }, server: { port: 0, hmr: false, watch: null }, logLevel: "error" });
+const server = await createServer({ ...config, cacheDir, optimizeDeps: { include: [...include], noDiscovery: true }, server: { port: 0, hmr: false, watch: null } });
 await server.listen();
 const base = server.resolvedUrls.local[0];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });

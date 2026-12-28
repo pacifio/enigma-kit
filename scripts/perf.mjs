@@ -6,6 +6,7 @@ import { createServer } from "node:http";
 import { extname, join } from "node:path";
 import { chromium } from "playwright-core";
 import { build } from "vite";
+import { config, PAGE } from "./stage/vite.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
@@ -17,7 +18,7 @@ const IDLE = 2000;
 mkdirSync(DIR, { recursive: true });
 
 if (!flag("--site")) {
-  await build({ logLevel: "error", resolve: { alias: [{ find: /^react-dom\/client$/, replacement: "react-dom/profiling" }] }, build: { outDir: site, emptyOutDir: true, minify: !args.includes("--names") } });
+  await build({ ...config, resolve: { alias: [...config.resolve.alias, { find: /^react-dom\/client$/, replacement: "react-dom/profiling" }] }, build: { rollupOptions: { input: PAGE }, outDir: site, emptyOutDir: true, minify: !args.includes("--names") } });
 }
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".svg": "image/svg+xml" };
@@ -54,7 +55,7 @@ async function measure(id) {
   };
   const since = (a, b, per = 1) => Object.fromEntries(Object.keys(a).map((k) => [k, Math.round(((b[k] - a[k]) / per) * 10) / 10]));
   try {
-    await page.goto(`${base}#shot/${id}?live`);
+    await page.goto(`${base}${PAGE}#shot/${id}?live`);
     await page.waitForSelector("[data-ready]", { timeout: 15_000 });
     const mounted = await read();
     const nodes = await page.evaluate(() => document.querySelectorAll("[data-stage] *").length);

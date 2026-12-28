@@ -1,6 +1,6 @@
 # Nav Panel
 
-The left side of an app: search, folding groups with titles that stay, and a highlight that flows from place to place
+The left side of an app: search, folding groups with titles that stay, and a clear mark on the current place
 
 | | |
 | --- | --- |
@@ -13,7 +13,7 @@ The left side of an app: search, folding groups with titles that stay, and a hig
 
 ## The idea
 
-Most of an app is reached from its left side, so it is the part people look at most and designers least. Two highlights lie under the rows: a faint one flows after the pointer, a firm one after the current place. The edge in front arrives first, so they stretch on the way like a drop. Titles stay while their rows run out under them. There is no scroll bar; the fade at the bottom says that there is more.
+Most of an app is reached from its left side, so it is the part people look at most and designers least. The row under the pointer has a faint ground, the current place a firm one. Neither moves or fades: the list is used too often for that. Titles stay while their rows run out under them. There is no scroll bar; the fade at the bottom says that there is more.
 
 ## States to design
 
@@ -28,7 +28,7 @@ Most of an app is reached from its left side, so it is the part people look at m
 ## Done when
 
 - [x] Moving the pointer over the list renders nothing
-- [x] The highlight glides when the person goes somewhere, and just follows when a group folds
+- [x] The current place is marked at once, without motion, and scrolled into sight when it was chosen elsewhere
 - [x] Every row is reached with the arrow keys, and the list is one tab stop
 - [x] A link opens in a new tab with ⌘ or Ctrl
 - [x] Everything in `docs/definition-of-done.md` holds, except what "Open" names

@@ -1,15 +1,15 @@
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { createRequire } from "node:module";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
 /*
- * Vite plugin: `import { Clock01Icon } from "@hugeicons/core-free-icons"` loads that one icon and not the package.
+ * For Next.js (scripts/icons-loader.mjs) and Vitest: `import { Clock01Icon } from "@hugeicons/core-free-icons"` loads that one icon and not the package.
  * The package's entry is a single file with all of its 5,000 icons. A build throws the rest away, but puts every icon
  * that is used anywhere into the first download; the dev server sends all of them, 7 MB, to the browser. Each icon also
  * lies in a file of its own, so here the import points there.
  */
 
-const require = createRequire(import.meta.url);
+const MODULES = join(dirname(fileURLToPath(import.meta.url)), "..", "node_modules");
 /** Where a package keeps its list of icons, and how to read it: exported name → file */
 const PACKAGES = {
   "@hugeicons/core-free-icons": {
@@ -28,21 +28,22 @@ const PACKAGES = {
 const known = new Map();
 function filesOf(pkg) {
   if (!known.has(pkg)) {
-    const index = join(dirname(require.resolve("vite/package.json")), "..", pkg, PACKAGES[pkg].index);
+    const index = join(MODULES, pkg, PACKAGES[pkg].index);
     known.set(pkg, new Map(PACKAGES[pkg].read(readFileSync(index, "utf8")).filter(([name]) => name).map(([name, file]) => [name, join(dirname(index), file)])));
   }
   return known.get(pkg);
 }
 
-/** The same source with one import per icon. An icon that isn't found keeps the import as it was written */
-export function splitIcons(code) {
+/** The same source with one import per icon, written from where `from` lies. An icon that isn't found keeps the import as it was written */
+export function splitIcons(code, from) {
+  const path = (file) => relative(dirname(from), file).split("\\").join("/");
   return code.replace(/import\s*\{([^}]*)\}\s*from\s*["'](@hugeicons\/core-free-icons|iconoir-react)["'];?/g, (whole, list, pkg) => {
     const out = [];
     const rest = [];
     for (const one of list.split(",").map((n) => n.trim()).filter(Boolean)) {
       const [name, local = name] = one.split(/\s+as\s+/);
       const file = filesOf(pkg).get(name);
-      if (file) out.push(`import ${local} from ${JSON.stringify(file)};`);
+      if (file) out.push(`import ${local} from ${JSON.stringify(path(file))};`);
       else rest.push(one);
     }
     if (rest.length) out.push(`import { ${rest.join(", ")} } from "${pkg}";`);
@@ -51,12 +52,12 @@ export function splitIcons(code) {
   });
 }
 
+/** As a plugin, for the tests */
 export const icons = () => ({
   name: "enigma-kit:icons",
   enforce: "pre",
-  config: () => ({ optimizeDeps: { exclude: Object.keys(PACKAGES) } }),
   transform(code, id) {
     if (!/\.[jt]sx?($|\?)/.test(id) || id.includes("node_modules") || id.includes("?raw") || !/hugeicons\/core-free-icons|iconoir-react/.test(code)) return null;
-    return { code: splitIcons(code), map: null };
+    return { code: splitIcons(code, id.split("?")[0]), map: null };
   },
 });

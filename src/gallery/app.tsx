@@ -20,7 +20,7 @@ import { Stage } from "./stage";
 
 const ICONS: Record<string, typeof Home01Icon> = {
   "Asking a person": UserCheck01Icon, "Row lists": ListViewIcon, Trails: GitBranchIcon, Timelines: Clock01Icon, Graphs: WorkflowSquare01Icon, Flows: FlowIcon, "Agent charts": ChartLineData01Icon, "Cells and strips": GridIcon, "Agent tables": Table01Icon, Boards: KanbanIcon, "Card decks": Layers01Icon, Treemaps: DashboardSquare01Icon, "Text that streams": TextIcon, Scenes: ComputerIcon,
-  "App shell": LayoutLeftIcon, Chat: BubbleChatIcon, "Data display": ChartColumnIcon, Inputs: KeyboardIcon, Navigation: Compass01Icon, Buttons: CursorPointer01Icon, Cards: CreditCardIcon, Text: TextFontIcon, Feedback: Notification01Icon, Sidebars: LayoutLeftIcon, Blocks: PackageIcon, "Beautiful UI": PaintBoardIcon,
+  "App shell": LayoutLeftIcon, Chat: BubbleChatIcon, "Data display": ChartColumnIcon, Inputs: KeyboardIcon, Navigation: Compass01Icon, Buttons: CursorPointer01Icon, Cards: CreditCardIcon, Text: TextFontIcon, Feedback: Notification01Icon, Sidebars: LayoutLeftIcon, Blocks: PackageIcon, Extra: PaintBoardIcon,
 };
 const ORDER = Object.keys(ICONS);
 const icon = (glyph: typeof Home01Icon, size = 14) => <HugeiconsIcon icon={glyph} size={size} strokeWidth={1.5} />;

@@ -17,4 +17,4 @@ Sources, both read on 2026-12-26: https://github.com/flohoeller/affectui and htt
 
 **affectUI Pro is not included.** The descriptions in `specs/` were written for this kit. They use the one-line summaries from affectUI's MIT-licensed catalog and link to its MIT-licensed reference. "affectUI" and "Beautiful UI" are the names of their makers' products; this kit is not made or endorsed by either.
 
-Everything else here (tokens, kernel, the eight example components, specs, guides, scripts, gallery) was written for this kit and is yours to use as you like.
+Everything else here (tokens, kernel, the eight example components, specs, guides, scripts, gallery) was written for this kit and is under the MIT license in `LICENSE`.

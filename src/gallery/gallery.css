@@ -78,6 +78,10 @@ body { margin: 0; font: 400 13px/20px var(--ds-font); color: var(--ds-ink); back
 .g-hero h1 { margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
 .g-hero p > span { display: block; }
 .g-hero p { margin: 0; font-size: 15px; line-height: 24px; color: var(--ds-muted); text-wrap: balance; }
+.g-hero .g-hero__thanks { font-size: 13px; line-height: 20px; }
+.g-hero__thanks a { border-radius: 4px; color: var(--ds-ink); text-decoration: underline; text-decoration-color: var(--ds-border-strong); text-underline-offset: 3px; }
+.g-hero__thanks a:hover { text-decoration-color: currentColor; }
+.g-hero__thanks a:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
 
 /* From one edge of the sheet to the other. It stays below the bar while the wall runs under it */
 .g-search { position: sticky; z-index: 1; top: 39px; display: flex; align-items: center; gap: 10px; box-sizing: border-box; height: 48px; padding: 0 10px 0 16px; border-block: 1px solid var(--ds-sheet-line); color: var(--ds-muted); background: var(--ds-sheet); transition: border-color var(--ds-dur-2) ease; }

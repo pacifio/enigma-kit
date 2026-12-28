@@ -1,16 +1,28 @@
 # Using it in your app
 
-The kit is a workshop and a library: you build and look at components here, then bring what you need into your app. With one command, or by hand.
+The kit is a workshop and a library: you build and look at components here, then bring what you need into your app. As a package, with one command, or by hand.
+
+## From npm
+
+```bash
+npm install enigma-kit
+```
+
+Import `enigma-kit/tokens.css` once, then `enigma-kit/agent-tree` and so on: the name is the one in the gallery's address. `enigma-kit/kernel` has the types and layouts. `enigma-kit` alone exports everything, except for a few helpers whose name two files share; those are only under their component's own path. Beautiful UI's components are not in the package.
+
+`npm run package` writes the package into `package/`, and `npm publish ./package` puts it on npm. The kit's own `package.json` is private on purpose.
 
 ## With the shadcn CLI
 
-The kit is a shadcn registry of its own. `npm run dev` serves it, and `npm run build` writes it into `dist/r/`, so any static host will do.
+The kit is a shadcn registry of its own. `npm run dev` serves it, and `npm run build` writes it into `out/r/`, so any static host will do.
 
 1. Your app needs a `components.json` (`npx shadcn@latest init` writes one). Add the registry to it, with the address your gallery runs at:
 
 ```json
-{ "registries": { "@enigma-kit": "http://localhost:5173/r/{name}.json" } }
+{ "registries": { "@enigma-kit": "https://enigma-kit.vercel.app/r/{name}.json" } }
 ```
+
+For a kit you have changed, use the address of your own gallery, such as `http://localhost:3000/r/{name}.json`.
 
 2. Add what you need:
 
@@ -26,7 +38,7 @@ Every page of the gallery has the command, a React example, the same thing as pl
 
 Beautiful UI's components come from their maker's registry; their pages show that command. They need Tailwind 4.
 
-Before you put `dist/` on a public address: the files that came from affectUI and Beautiful UI are MIT, and their notices travel with each item. Official affectUI Pro files that you installed with a license are yours to use but not to hand on, so the registry leaves them out. The gallery itself shows whatever is in the folders: keep them out of a copy you publish.
+Before you put `out/` on a public address: the files that came from affectUI and Beautiful UI are MIT, and their notices travel with each item. Official affectUI Pro files that you installed with a license are yours to use but not to hand on, so the registry leaves them out. The gallery itself shows whatever is in the folders: keep them out of a copy you publish.
 
 ## By hand
 
@@ -50,7 +62,7 @@ The kernel imports `badge-clean`, so that one always comes along.
 - **React 19.** `<Style>` relies on React moving `<style href precedence>` into the head. On React 18 every component would print its styles in place.
 - **TypeScript with `@/*`** pointing at your source folder. If your alias is different, replace it in the copied files.
 - **No Tailwind**, except for the Beautiful UI components, which need version 4. With Tailwind in your app, `tokens/tailwind.css` gives you classes for the same tokens.
-- **Vite, optional**: `scripts/icons.mjs` is a small plugin that loads single icons. Without it the dev server sends the whole icon package, 7 MB, to the browser. Builds leave out what isn't used either way.
+- **Single icons, optional**: `scripts/icons.mjs` loads icons one by one, as a Vite plugin or, through `scripts/icons-loader.mjs`, as a Turbopack loader (see `next.config.ts`). Without it the dev server sends the whole icon package, 7 MB, to the browser. Builds leave out what isn't used either way.
 - **Next.js**: files that use hooks start with `"use client"` already. Load the font with `next/font` and put its variable into `--ds-font`.
 
 ## Dark mode

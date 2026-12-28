@@ -78,6 +78,7 @@ export function Home({ entries }: { entries: Entry[] }) {
         <span className="g-hero__marks" aria-hidden="true">{["lead", "scout", "coder", "tester", "writer"].map((id) => <AgentMark key={id} id={id} size={24} working />)}</span>
         <h1>Interfaces for AI Agents</h1>
         <p><span>{entries.length} components that show what agents do,</span> <span>what it costs and when they need you.</span></p>
+        <p className="g-hero__thanks">Built on the MIT work of <a href="https://www.affectui.com/" target="_blank" rel="noreferrer">affectUI</a> by Florian Höller and <a href="https://www.beautifului.dev/" target="_blank" rel="noreferrer">Beautiful UI</a> by Shane Levine.</p>
       </header>
       <div className="g-search" role="search">
         <HugeiconsIcon icon={Search01Icon} size={16} strokeWidth={1.5} />

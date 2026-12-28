@@ -1,0 +1,36 @@
+/* 1920 × 1080, dark. Everything that moves gets its place from film.tsx, frame by frame: no transitions in here */
+body { margin: 0; overflow: hidden; background: #050505; }
+#film { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #050505; color: var(--ds-ink); font: 400 24px/36px var(--ds-font); -webkit-font-smoothing: antialiased; }
+.f-layer { position: absolute; inset: 0; }
+.f-space { perspective: 2400px; }
+.f-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform-style: preserve-3d; }
+.f-tile { position: absolute; box-sizing: border-box; border: 2px solid #3d3d3d; border-radius: 18px; overflow: hidden; background: #161616; }
+.f-tile img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; filter: brightness(1.8) contrast(1.04); }
+.f-tile[data-up] { border-color: #8a8a8a; box-shadow: 0 60px 90px rgba(0, 0, 0, .75); }
+.f-vignette { background: linear-gradient(180deg, #050505 0, transparent 22%, transparent 78%, #050505 100%); }
+.f-side { background: linear-gradient(90deg, #050505 0, #050505 27%, transparent 52%); }
+.f-veil { background: radial-gradient(ellipse 62% 48% at 50% 50%, rgba(5, 5, 5, .9) 0, rgba(5, 5, 5, .7) 45%, transparent 100%); }
+.f-mid { display: grid; place-content: center; justify-items: center; text-align: center; }
+.f-title { font-size: 136px; line-height: 144px; font-weight: 500; letter-spacing: -.045em; }
+.f-count { position: absolute; left: 112px; top: 372px; }
+.f-num { font-size: 260px; line-height: 240px; font-weight: 500; letter-spacing: -.06em; font-variant-numeric: tabular-nums; margin-left: -10px; }
+.f-what { margin-top: 20px; font-size: 48px; line-height: 60px; letter-spacing: -.025em; }
+.f-break { position: absolute; left: 112px; top: 96px; width: 520px; }
+.f-break .f-num { font-size: 200px; line-height: 184px; }
+.f-break .f-what { height: 60px; margin-top: 8px; white-space: nowrap; }
+.f-rows { margin-top: 32px; }
+.f-row { display: flex; width: 400px; justify-content: space-between; font-size: 25px; line-height: 36px; font-variant-numeric: tabular-nums; }
+.f-total { width: 400px; display: flex; justify-content: space-between; margin-top: 14px; padding-top: 14px; border-top: 1.5px solid #333; font-size: 25px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.f-rest { position: absolute; left: 112px; top: 300px; display: grid; gap: 26px; }
+.f-rest > div { display: grid; grid-template-columns: 190px auto; align-items: baseline; font-size: 44px; line-height: 88px; letter-spacing: -.02em; }
+.f-rest b { font-size: 96px; font-weight: 500; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.f-live { perspective: 2200px; }
+.f-panel { position: absolute; left: 50%; top: 50%; }
+.f-panel__in { width: max-content; filter: brightness(1.2); }
+.f-panel .g-stage { min-height: 0; padding: 0; background: none; }
+.f-say { position: absolute; left: 0; right: 0; bottom: 64px; text-align: center; font-size: 56px; line-height: 68px; font-weight: 500; letter-spacing: -.03em; }
+.f-end img { width: 132px; height: 132px; }
+.f-end .f-title { margin-top: 20px; font-size: 120px; line-height: 132px; }
+.f-end code { margin-top: 44px; padding: 20px 36px; border: 1.5px solid #3a3a3a; border-radius: 18px; background: #0f0f0f; font: 400 38px/48px var(--ds-font-mono); }
+.f-end p { margin: 36px 0 0; font-size: 30px; line-height: 42px; }
+.f-end p + p { margin-top: 10px; font-size: 25px; color: var(--ds-muted); }

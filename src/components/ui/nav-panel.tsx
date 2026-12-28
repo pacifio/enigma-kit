@@ -2,18 +2,15 @@
 
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { Announce, Chevron, cx, Fold, keysTaken, Marked, plural, prefersReducedMotion, rankBy, Style, toggled, useControllable, useRoving } from "@/kernel";
+import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { Announce, Chevron, cx, Fold, keysTaken, Marked, plural, rankBy, Style, toggled, useControllable, useRoving } from "@/kernel";
 import { Kbd } from "./kbd-clean";
 import { ScrollFade } from "./scroll-fade";
 import { TextField } from "./text-field-clean";
 
 /*
  * Nav Panel – the left side of an app with many places: a search, groups that fold, and hundreds of rows.
- * Two highlights lie under the rows and never belong to one: a faint one flows after the pointer, a firm one after the
- * current place. The edge in front leaves first and the other one follows, so a highlight stretches on its way like a
- * drop. Their two edges are registered lengths, counted from the top of the list; that is why a group folding above
- * moves them along instead of pulling them long. Moving the pointer renders nothing.
+ * The row under the pointer has a faint ground and the current place a firm one. Both are plain CSS and change at once.
  */
 
 export type NavPanelItem = {
@@ -83,20 +80,15 @@ export function NavPanel({ label, groups, current: currentProp, defaultCurrent =
   // Tab lands on the current place. Once inside, on the row somebody moved to
   const stop = inside || here < 0 ? keys.current : here;
 
-  const { hover, mark, follow, leave } = useHighlights(list, here, rows);
-
   // A new place comes into the middle, also when it was chosen elsewhere – unless it is in plain sight already.
   // After a search the whole list is back, and so is the place in it
-  const seen = useRef(false);
   useLayoutEffect(() => {
     const box = view.current;
     const el = box?.querySelector<HTMLElement>(`[data-index="${here}"]`);
-    const still = !seen.current || prefersReducedMotion();
-    seen.current = true;
     if (!box || !el) return;
     const at = el.offsetTop - box.scrollTop;
     if (at >= TITLE && at + el.offsetHeight <= box.clientHeight - EDGE) return;
-    box.scrollTo?.({ top: el.offsetTop - (box.clientHeight - el.offsetHeight) / 2, behavior: still ? "instant" : "smooth" });
+    box.scrollTop = el.offsetTop - (box.clientHeight - el.offsetHeight) / 2;
   }, [current, !found]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -162,12 +154,10 @@ export function NavPanel({ label, groups, current: currentProp, defaultCurrent =
       )}
       <ScrollFade className="ds-nav__scroll" edges="end" size={EDGE} color="var(--nav-ground)" bar={false} viewportRef={view} aria-label={`${label}, list`}>
         <div
-          ref={list} id={`${uid}-list`} className="ds-nav__list" onPointerOver={follow} onPointerLeave={leave}
+          ref={list} id={`${uid}-list`} className="ds-nav__list"
           onKeyDown={(e) => { if (e.key === "ArrowUp" && (e.target as HTMLElement).dataset.index === "0") field.current?.focus(); }}
           onFocus={() => setInside(true)} onBlur={(e) => setInside(e.currentTarget.contains(e.relatedTarget))}
         >
-          <i ref={hover} className="ds-nav__light" data-kind="hover" aria-hidden="true" />
-          <i ref={mark} className="ds-nav__light" data-kind="here" aria-hidden="true" />
           {found ? (
             found.length ? <ul className="ds-nav__found" aria-label={plural(found.length, "result", "results")}>{found.map((r) => row(r, r.group))}</ul> : <p className="ds-nav__none">Nothing found for “{query.trim()}”.</p>
           ) : (
@@ -198,50 +188,7 @@ export function NavPanel({ label, groups, current: currentProp, defaultCurrent =
   );
 }
 
-/** The two lights under the rows. They are moved by hand, so a pointer that runs down the list renders nothing */
-function useHighlights(list: { current: HTMLElement | null }, here: number, rows: unknown) {
-  const hover = useRef<HTMLElement>(null);
-  const mark = useRef<HTMLElement>(null);
-  const place = (light: HTMLElement | null, row: HTMLElement | null, glide: boolean) => {
-    if (!light) return;
-    if (!row) return light.removeAttribute("data-on");
-    const [from, to] = [row.offsetTop, row.offsetTop + row.offsetHeight];
-    const was = parseFloat(light.style.getPropertyValue("--from")) || 0;
-    const moves = glide && light.hasAttribute("data-on");
-    light.toggleAttribute("data-still", !moves);
-    light.dataset.way = from < was ? "up" : "down";
-    light.style.setProperty("--from", `${from}px`);
-    light.style.setProperty("--to", `${to}px`);
-    // Appears where it is needed: without reading in between, the browser would let it travel there first
-    if (!moves) void light.offsetTop;
-    light.removeAttribute("data-still");
-    light.setAttribute("data-on", "");
-  };
-  const row = (i: number) => list.current?.querySelector<HTMLElement>(`[data-index="${i}"]`) ?? null;
-  const at = useRef({ here, rows });
-  useLayoutEffect(() => {
-    // Glides when the person goes somewhere, not when the list around the place changed
-    place(mark.current, here < 0 ? null : row(here), at.current.rows === rows && at.current.here !== here);
-    if (at.current.rows !== rows) hover.current?.removeAttribute("data-on");
-    at.current = { here, rows };
-  });
-  // A group that folds above moves the row without a render
-  useEffect(() => {
-    if (!list.current) return;
-    const ro = new ResizeObserver(() => { if (at.current.here >= 0) place(mark.current, row(at.current.here), false); });
-    ro.observe(list.current);
-    return () => ro.disconnect();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return {
-    hover, mark,
-    follow: (e: PointerEvent) => { if (e.pointerType !== "touch") place(hover.current, (e.target as HTMLElement).closest<HTMLElement>(".ds-nav__row"), true); },
-    leave: () => hover.current?.removeAttribute("data-on"),
-  };
-}
-
 const css = `
-@property --from { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --to { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .ds-nav { --nav-ground: var(--panel-ground, var(--ds-page)); display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; height: 100%; min-height: 0; font: 400 13px/20px var(--ds-font); color: var(--ds-ink); background: var(--nav-ground); }
 .ds-nav__head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 12px 8px; }
 .ds-nav__scroll { flex: 1; }
@@ -259,32 +206,18 @@ const css = `
 .ds-nav__count { margin-inline-start: auto; font-weight: 400; font-variant-numeric: tabular-nums; }
 .ds-nav__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ds-ink); }
 
-.ds-nav__row { all: unset; position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 100%; min-width: 0; height: 28px; padding: 0 8px; border-radius: var(--ds-radius); color: var(--ds-muted); cursor: pointer; transition: color var(--ds-dur-1) ease; -webkit-tap-highlight-color: transparent; }
-.ds-nav__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform var(--ds-dur-3) var(--ds-ease); }
+.ds-nav__row { all: unset; display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 100%; min-width: 0; height: 28px; padding: 0 8px; border-radius: var(--ds-radius); color: var(--ds-muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ds-nav__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-nav__row .ds-nav__name { flex: 1; }
 .ds-nav__note { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 16px; color: var(--ds-muted); }
-.ds-nav__row[aria-current] { color: var(--ds-ink); }
 @media (hover: hover) {
   .ds-nav__row:hover, .ds-nav__title > button:hover { color: var(--ds-ink); }
-  .ds-nav__row:hover .ds-nav__name { transform: translateX(2px); }
-  .ds-nav__row:hover .ds-nav__name:dir(rtl) { transform: translateX(-2px); }
+  .ds-nav__row:hover { background: var(--ds-subtle); }
 }
+.ds-nav__row[aria-current] { color: var(--ds-ink); background: var(--ds-subtle-strong); box-shadow: inset 0 0 0 0.5px var(--ds-border); }
 :is(.ds-nav__row, .ds-nav__title > button):focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -2px; }
-
-/* The edge in front takes half the time of the one behind */
-.ds-nav__light { position: absolute; top: var(--from); inset-inline: 8px; height: calc(var(--to) - var(--from)); border-radius: var(--ds-radius); pointer-events: none; opacity: 0; transition: opacity var(--ds-dur-2) ease; }
-.ds-nav__light[data-on] { opacity: 1; transition: opacity var(--ds-dur-2) ease, --from var(--ds-dur-4) var(--ds-ease), --to var(--ds-dur-2) var(--ds-ease); }
-.ds-nav__light[data-on][data-way="up"] { transition: opacity var(--ds-dur-2) ease, --from var(--ds-dur-2) var(--ds-ease), --to var(--ds-dur-4) var(--ds-ease); }
-.ds-nav__light[data-still] { transition: none; }
-.ds-nav__light[data-kind="hover"] { background: var(--ds-subtle); }
-.ds-nav__light[data-kind="here"] { background: var(--ds-subtle-strong); box-shadow: inset 0 0 0 0.5px var(--ds-border); }
 
 .ds-nav__none { margin: 12px 8px; color: var(--ds-muted); overflow-wrap: anywhere; }
 .ds-nav__foot { flex: none; padding: 8px 12px 12px; }
 @media (pointer: coarse) { .ds-nav__row { height: 36px; } }
-@media (prefers-reduced-motion: reduce) {
-  .ds-nav__light, .ds-nav__light[data-on], .ds-nav__light[data-on][data-way="up"] { transition: opacity var(--ds-dur-2) ease; }
-  .ds-nav__name { transition: none; }
-  .ds-nav__row:hover .ds-nav__name { transform: none; }
-}
 `;

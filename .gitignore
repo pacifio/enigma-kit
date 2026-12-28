@@ -1,5 +1,9 @@
 node_modules/
 dist/
+out/
+.next/
+next-env.d.ts
+*.tsbuildinfo
 shots/
 .env
 .env.*
@@ -7,3 +11,4 @@ shots/
 .DS_Store
 .vercel
 .env*
+/package/

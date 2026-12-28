@@ -1,7 +1,7 @@
 // What makes the kit a component library: for every item its shadcn registry entry, a usage example and its props.
 // All of it is read from the source when it is asked for, so nothing here can be out of date.
-//   npm run dev      serves /r/<name>.json (registry) and /library/<name>.json (usage, props, files)
-//   npm run build    writes the same files into dist/
+// Served by src/app/r and src/app/library as /r/<name>.json (registry) and /library/<name>.json (usage, props, files).
+// `npm run build` writes the same files into out/.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, posix } from "node:path";
 import { parseSync } from "vite";
@@ -320,38 +320,4 @@ function tokensCss() {
     for (const [, prop, value] of body.matchAll(/([\w-]+):\s*([^;]+);/g)) out[key][prop] = value.replace(/\s+/g, " ").trim();
   }
   return out;
-}
-
-/** Serves everything above while developing and writes it into the build */
-export function library() {
-  const files = (lib, path) => {
-    const m = /^\/?(r|library)\/([\w-]+)\.json$/.exec(path);
-    if (!m) return null;
-    return m[1] === "r" ? (m[2] === "registry" ? lib.index() : lib.entry(m[2])) : lib.docs(m[2]);
-  };
-  return {
-    name: "enigma-kit:library",
-    configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        const path = (req.url ?? "").split("?")[0];
-        if (!/^\/(r|library)\//.test(path)) return next();
-        try {
-          const found = files(createLibrary(), path);
-          res.statusCode = found ? 200 : 404;
-          res.setHeader("Content-Type", "application/json; charset=utf-8");
-          res.end(JSON.stringify(found ?? { error: `Nothing here is called ${path}` }));
-        } catch (e) {
-          res.statusCode = 500;
-          res.end(JSON.stringify({ error: e.message }));
-        }
-      });
-    },
-    generateBundle() {
-      const lib = createLibrary();
-      const emit = (fileName, data) => this.emitFile({ type: "asset", fileName, source: JSON.stringify(data) });
-      emit("r/registry.json", lib.index());
-      for (const n of lib.names()) emit(`r/${n}.json`, lib.entry(n));
-      for (const n of lib.components()) emit(`library/${n}.json`, lib.docs(n));
-    },
-  };
 }

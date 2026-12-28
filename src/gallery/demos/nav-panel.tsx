@@ -19,7 +19,7 @@ export default function Demo() {
   const [current, setCurrent] = useState<string | null>("coder");
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 16, width: 780, maxWidth: "100%" }}>
-      <div><Label>Move the pointer, then click</Label><div style={frame}><NavPanel label="Places" groups={groups} current={current} onSelect={setCurrent} header={brand} /></div></div>
+      <div><Label>With the current place</Label><div style={frame}><NavPanel label="Places" groups={groups} current={current} onSelect={setCurrent} header={brand} /></div></div>
       <div><Label>Searching</Label><div style={frame}><NavPanel label="Places" groups={groups} defaultCurrent="refund-rules" defaultQuery="re" hotkey={null} header={brand} /></div></div>
       <div><Label>Folded, with the current place inside</Label><div style={frame}><NavPanel label="Places" groups={groups} defaultCurrent="scout" defaultClosed={["agents", "work"]} hotkey={null} searchable={false} header={brand} footer={<span style={{ paddingInline: 8, font: "400 12px/16px var(--ds-font)", color: "var(--ds-muted)" }}>3 agents running</span>} /></div></div>
     </div>

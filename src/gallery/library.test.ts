@@ -65,13 +65,13 @@ describe("the registry", () => {
 
 describe("the documentation of a component", () => {
   it("shows an example that can be pasted, with its imports", () => {
-    const { usage, props } = library.docs("agent-tree");
+    const { usage, props } = library.docs("agent-tree")!;
     expect(usage).toContain('from "@/components/ui/agent-tree"');
     expect(usage).toContain("export function Example()");
     expect(props!.rows.length).toBeGreaterThan(3);
   });
   it("puts what opens and what opens it into the same example", () => {
-    const { usage } = library.docs("popover");
+    const { usage } = library.docs("popover")!;
     expect(usage).toContain("<Popover");
     expect(usage).toContain("<Button");
   });

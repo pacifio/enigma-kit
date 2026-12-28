@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Profiler } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { NavPanel, type NavPanelGroup, type NavPanelProps } from "./nav-panel";
 
@@ -19,6 +18,7 @@ describe("NavPanel", () => {
     expect(screen.getByRole("button", { name: "Runs" }).getAttribute("aria-current")).toBe("page");
     await userEvent.click(screen.getByRole("link", { name: "Coder" }));
     expect(onSelect).toHaveBeenCalledExactlyOnceWith("coder");
+    expect(document.querySelectorAll(".ds-nav__row[aria-current]")).toHaveLength(1);
     // Controlled: it moves when the owner says so
     expect(screen.getByRole("button", { name: "Runs" }).getAttribute("aria-current")).toBe("page");
   });
@@ -77,18 +77,5 @@ describe("NavPanel", () => {
     expect(title.getAttribute("aria-expanded")).toBe("false");
     expect(names()).toEqual(["Runs", "Inbox"]);
     expect(within(title).getByTitle("You are in here")).toBeTruthy();
-  });
-
-  it("renders nothing when the pointer runs over the rows", () => {
-    const onRender = vi.fn();
-    render(<Profiler id="nav" onRender={onRender}><NavPanel label="Places" groups={groups} /></Profiler>);
-    const before = onRender.mock.calls.length;
-    const light = document.querySelector('[data-kind="hover"]')!;
-    fireEvent.pointerOver(screen.getByRole("button", { name: "Runs" }));
-    expect(light.hasAttribute("data-on")).toBe(true);
-    fireEvent.pointerOver(screen.getByRole("button", { name: "Inbox" }));
-    fireEvent.pointerLeave(document.querySelector(".ds-nav__list")!);
-    expect(light.hasAttribute("data-on")).toBe(false);
-    expect(onRender.mock.calls.length).toBe(before);
   });
 });

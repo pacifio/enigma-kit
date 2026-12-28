@@ -7,13 +7,18 @@
     "jsx": "react-jsx",
     "strict": true,
     "noEmit": true,
+    "allowJs": true,
+    "esModuleInterop": true,
+    "incremental": true,
     "skipLibCheck": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["vite/client"],
-    "paths": { "@/*": ["./src/*"] }
+    "types": ["node"],
+    "paths": { "@/*": ["./src/*"] },
+    "plugins": [{ "name": "next" }]
   },
-  "include": ["src", "tokens", "vite.config.ts"]
+  "include": ["src", "tokens", "scripts/stage", "next-env.d.ts", "next.config.ts", "vitest.config.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
+  "exclude": ["node_modules"]
 }

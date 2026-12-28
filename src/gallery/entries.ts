@@ -13,9 +13,9 @@ type Mod = { default: ComponentType<{ still?: boolean }> };
 
 /** The families of the largest section, by what a person looks for. Everything else is grouped by its section */
 const FAMILY: Record<string, string> = { graph: "Graphs", timeline: "Timelines", rows: "Row lists", cells: "Cells and strips", rail: "Trails", stream: "Text that streams", stage: "Scenes", chart: "Agent charts", board: "Boards", deck: "Card decks", ask: "Asking a person", flow: "Flows", table: "Agent tables", treemap: "Treemaps" };
-export const groupOf = (e: Pick<Entry, "kind" | "section" | "engine">) => (e.kind === "beautiful" ? "Beautiful UI" : e.kind === "block" ? (e.section === "Sidebars" ? "Sidebars" : "Blocks") : e.section === "Agents" ? (FAMILY[e.engine ?? ""] ?? "Row lists") : e.section);
+export const groupOf = (e: Pick<Entry, "kind" | "section" | "engine">) => (e.kind === "beautiful" ? "Extra" : e.kind === "block" ? (e.section === "Sidebars" ? "Sidebars" : "Blocks") : e.section === "Agents" ? (FAMILY[e.engine ?? ""] ?? "Row lists") : e.section);
 
-// Vite finds new files by itself: add a component and a demo, and the gallery shows them
+// New files are found by themselves: add a component and a demo, and the gallery shows them
 const demos = import.meta.glob<Mod>("./demos/*.tsx");
 const beautiful = import.meta.glob<Mod>(["../beautiful/*.tsx", "../beautiful/official/components/primitives/*.tsx"]);
 const specs = import.meta.glob<string>("../../specs/**/*.md", { query: "?raw", import: "default" });
@@ -33,7 +33,11 @@ export const entries: Entry[] = (catalog as unknown as Omit<Entry, "id" | "built
 });
 
 /** Beautiful UI's stylesheet as text: it styles whole pages, so it is only on the page together with one of its components */
-export const beautifulCss = () => import("../beautiful/beautiful.css?inline").then((m) => m.default);
+let css: Promise<string> | undefined;
+export const beautifulCss = () => (css ??= fetch("./library/beautiful.css").then((res) => {
+  if (!res.ok) throw new Error("The styles of Beautiful UI could not be read.");
+  return res.text();
+}));
 const beautifulSource = import.meta.glob<string>(["../beautiful/*.tsx", "../beautiful/official/components/primitives/*.tsx"], { query: "?raw", import: "default" });
 
 /** What `scripts/library.mjs` reads out of an item's source */

@@ -5381,7 +5381,7 @@
   "file": "src/components/ui/nav-panel.tsx",
   "demo": "src/gallery/demos/nav-panel.tsx",
   "spec": "specs/components/nav-panel.md",
-  "about": "The left side of an app: search, folding groups with titles that stay, and a highlight that flows from place to place",
+  "about": "The left side of an app: search, folding groups with titles that stay, and a clear mark on the current place",
   "url": "",
   "wave": 0,
   "order": 0,

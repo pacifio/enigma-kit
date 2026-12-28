@@ -2,7 +2,7 @@
 
 A design system for interfaces to AI agents: tokens, a shared kernel, the 53 affectUI components and blocks that are free under MIT, 19 Beautiful UI components, eight worked examples built here, and a spec for everything else. Your job here is to build what is still a spec, one component at a time, so that all of it looks and behaves like one system.
 
-React 19, TypeScript, plain CSS inside each component, Vite, Vitest. No runtime dependencies besides React and the icons.
+React 19, TypeScript, plain CSS inside each component, Vitest. The gallery is a Next.js app (static export). The components themselves need nothing at runtime besides React and the icons.
 
 ## Where things are
 
@@ -18,6 +18,7 @@ React 19, TypeScript, plain CSS inside each component, Vite, Vitest. No runtime 
 | `src/components/ui/`, `src/blocks/` | `*-clean.tsx` came with affectUI (MIT). Files without `-clean` are built here |
 | `src/beautiful/` | Beautiful UI (MIT) |
 | `src/gallery/demos/` | One demo per component. The gallery finds new files by itself |
+| `src/app/` | The Next.js app: the gallery's page, and the registry under `/r/` and `/library/` |
 | `catalog.json` | Every item with file, spec, family, wave and dependencies. Search it instead of guessing names |
 | `reference/affectui/` | The vendor's own MIT documentation: props, keyboard, edge cases for all items |
 
@@ -39,7 +40,8 @@ The other eight families (flow, treemap, deck, board, table, form, stage, shell)
 ## Commands
 
 ```bash
-npm run dev                         # the gallery
+npm run dev                         # the gallery, on http://localhost:3000
+npm run build                       # the same as a static site, in out/
 npm run check -- <slug>             # this system's rules, for one component
 npm run test -- <slug>              # its tests
 npm run shots -- <slug>             # pictures in light and dark, written to shots/
@@ -47,6 +49,8 @@ npm run shots -- <slug> --width 380 # the narrow layout
 npm run coverage                    # what is built, what is next
 npm run verify                      # types, tests, rules, coverage – before you call anything done
 npm run tokens                      # after editing tokens/tokens.json
+npm run package                     # the npm package, into package/
+npm run video                       # the film in the README, into public/media/
 ```
 
 Skills: `/ds-setup`, `/ds-next`, `/ds-build <slug>`, `/ds-wave <number>`, `/ds-check [slug]`, `/ds-use <what you need>`.

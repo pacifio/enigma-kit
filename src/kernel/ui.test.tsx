@@ -38,12 +38,12 @@ describe("AgentMark", () => {
 
 describe("splitIcons", () => {
   it("imports each icon from its own file, and keeps names and lines", () => {
-    const out = splitIcons('import {\n  Search01Icon,\n  Clock01Icon as Clock,\n} from "@hugeicons/core-free-icons";\nconst a = 1;');
+    const out = splitIcons('import {\n  Search01Icon,\n  Clock01Icon as Clock,\n} from "@hugeicons/core-free-icons";\nconst a = 1;', "/app/src/a.tsx");
     expect(out).toMatch(/import Search01Icon from ".*Search01Icon\.js";/);
     expect(out).toMatch(/import Clock from ".*Clock01Icon\.js";/);
     expect(out.split("\n")).toHaveLength(5);
   });
   it("leaves an icon it can't find as it was", () => {
-    expect(splitIcons('import { NoSuchIcon } from "@hugeicons/core-free-icons";')).toBe('import { NoSuchIcon } from "@hugeicons/core-free-icons";');
+    expect(splitIcons('import { NoSuchIcon } from "@hugeicons/core-free-icons";', "/app/src/a.tsx")).toBe('import { NoSuchIcon } from "@hugeicons/core-free-icons";');
   });
 });
